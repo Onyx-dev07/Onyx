@@ -28,6 +28,10 @@ process.emitWarning = (warning, ...args) => {
 
 process.on('unhandledRejection', (error) => {
   const message = error?.message ?? String(error);
+  if (dbStatus.isAuthFailure(error)) {
+    dbStatus.disableDatabase(error, 'database authentication');
+    return;
+  }
   if (dbStatus.isConnectionError(error) && /5432|postgres|database|sequelize/i.test(message)) {
     dbStatus.connectionFailed(error, 'unhandled rejection');
     return;
@@ -199,6 +203,10 @@ process.on('uncaughtException', (error) => {
 
   client.on('error', (error) => {
     const message = error?.message ?? String(error);
+    if (dbStatus.isAuthFailure(error)) {
+      dbStatus.disableDatabase(error, 'database authentication');
+      return;
+    }
     if (dbStatus.isConnectionError(error) && /5432|postgres|database|sequelize/i.test(message)) {
       dbStatus.connectionFailed(error, 'database connection');
       return;

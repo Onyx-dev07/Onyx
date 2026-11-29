@@ -50,6 +50,10 @@ sequelize.query = async function safeQuery(sql, options = {}) {
     try {
         return await originalQuery(sql, options);
     } catch (error) {
+        if (dbStatus.isAuthFailure(error)) {
+            dbStatus.disableDatabase(error, 'Sequelize authentication');
+            return [];
+        }
         if (dbStatus.isConnectionError(error)) {
             dbStatus.connectionFailed(error, 'Sequelize');
             return [];

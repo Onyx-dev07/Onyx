@@ -24,6 +24,10 @@ const query = async (text, params) => {
     try {
         return await realPool.query(text, params);
     } catch (error) {
+        if (dbStatus.isAuthFailure(error)) {
+            dbStatus.disableDatabase(error, 'PostgreSQL authentication');
+            return emptyResult();
+        }
         if (dbStatus.isConnectionError(error)) {
             dbStatus.connectionFailed(error, 'PostgreSQL');
             return emptyResult();
@@ -62,7 +66,8 @@ const pool = {
 };
 
 pool.on('error', (err) => {
-    dbStatus.connectionFailed(err, 'PostgreSQL idle client');
+    if (dbStatus.isAuthFailure(err)) dbStatus.disableDatabase(err, 'PostgreSQL authentication');
+    else dbStatus.connectionFailed(err, 'PostgreSQL idle client');
 });
 
 module.exports = { pool, query, getOne, getAll, run };

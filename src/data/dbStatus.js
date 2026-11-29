@@ -45,6 +45,14 @@ function isConnectionError(error) {
     return /ECONNREFUSED|ECONNRESET|ETIMEDOUT|ENOTFOUND|EHOSTUNREACH|ENETUNREACH|ENETDOWN|EHOSTDOWN|EAI_AGAIN|ECONNABORTED|Connection terminated|connection manager was closed|socket hang up|network is unreachable|timeout exceeded/i.test(message);
 }
 
+function isAuthFailure(error) {
+    const message = [
+        error?.code || error?.original?.code || '',
+        error?.message || error?.original?.message || error || '',
+    ].join(' ');
+    return /ECIRCUITBREAKER|too many authentication failures|password authentication failed|authentication failed|invalid password|Tenant or user not found|role .* does not exist|database .* does not exist/i.test(message);
+}
+
 function isDatabaseAvailable() {
     return hasConfiguredDatabase() && !disabled && !unavailable;
 }
@@ -164,6 +172,7 @@ module.exports = {
     shouldUseSsl,
     sslOptions,
     isConnectionError,
+    isAuthFailure,
     isDatabaseAvailable,
     onAvailabilityChange,
     onUnavailable,

@@ -121,6 +121,9 @@ const syncDatabase = async () => {
         const message = error?.message || '';
         if (/already exists|duplicate key|42P07|42710/i.test(message)) {
             // Schema already exists; continue with the compatibility checks below.
+        } else if (dbStatus.isAuthFailure(error)) {
+            dbStatus.disableDatabase(error, 'database authentication');
+            return false;
         } else if (dbStatus.isConnectionError(error)) {
             dbStatus.connectionFailed(error, 'database sync');
             return false;
@@ -191,6 +194,10 @@ const syncDatabase = async () => {
 
         return true;
     } catch (error) {
+        if (dbStatus.isAuthFailure(error)) {
+            dbStatus.disableDatabase(error, 'database authentication');
+            return false;
+        }
         if (dbStatus.isConnectionError(error)) {
             dbStatus.connectionFailed(error, 'database migration');
             return false;
