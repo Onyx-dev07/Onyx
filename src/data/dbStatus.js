@@ -38,8 +38,11 @@ function sslOptions(url = configuredUrl()) {
 }
 
 function isConnectionError(error) {
-    const message = String(error?.message || error?.original?.message || error || '');
-    return /ECONNREFUSED|ECONNRESET|ETIMEDOUT|ENOTFOUND|EHOSTUNREACH|ECONNABORTED|Connection terminated|connection manager was closed|timeout exceeded/i.test(message);
+    const message = [
+        error?.code || error?.original?.code || '',
+        error?.message || error?.original?.message || error || '',
+    ].join(' ');
+    return /ECONNREFUSED|ECONNRESET|ETIMEDOUT|ENOTFOUND|EHOSTUNREACH|ENETUNREACH|ENETDOWN|EHOSTDOWN|EAI_AGAIN|ECONNABORTED|Connection terminated|connection manager was closed|socket hang up|network is unreachable|timeout exceeded/i.test(message);
 }
 
 function isDatabaseAvailable() {

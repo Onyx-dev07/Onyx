@@ -28,8 +28,8 @@ process.emitWarning = (warning, ...args) => {
 
 process.on('unhandledRejection', (error) => {
   const message = error?.message ?? String(error);
-  if (/127\.0\.0\.1:5432/.test(message)) {
-    dbStatus.disableDatabase(error, 'unhandled rejection');
+  if (dbStatus.isConnectionError(error) && /5432|postgres|database|sequelize/i.test(message)) {
+    dbStatus.connectionFailed(error, 'unhandled rejection');
     return;
   }
   printError(`Unhandled rejection: ${message}`);
@@ -199,8 +199,8 @@ process.on('uncaughtException', (error) => {
 
   client.on('error', (error) => {
     const message = error?.message ?? String(error);
-    if (/127\.0\.0\.1:5432/.test(message)) {
-      dbStatus.disableDatabase(error, 'Discord client error');
+    if (dbStatus.isConnectionError(error) && /5432|postgres|database|sequelize/i.test(message)) {
+      dbStatus.connectionFailed(error, 'database connection');
       return;
     }
     printError(`Discord client error: ${message}`);
