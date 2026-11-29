@@ -17,6 +17,8 @@ const {
 const emojis = require('../emojis.json');
 
 const ACCENT_COLOR = 0x2B2D31;
+const TICK_EMOJI = emojis.success;
+const CROSS_EMOJI = emojis.error;
 
 const AUTOMOD_MODULES = [
         { key: 'antiSpam', name: 'Anti Spam' },
@@ -68,7 +70,7 @@ function moduleUpdateData(selectedModules = []) {
 
 function automodSetupCard(config) {
         const statusLines = AUTOMOD_MODULES.map(({ key, name }) => {
-                const icon = config?.[key] ? emojis.success : emojis.cross;
+                const icon = config?.[key] ? TICK_EMOJI : CROSS_EMOJI;
                 return `${icon} : ${name}`;
         }).join('\n');
 
