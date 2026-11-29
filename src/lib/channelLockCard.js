@@ -11,21 +11,24 @@ const {
 
 const emojis = require('../emojis.json');
 
-const FOOTER = '-# Channel management • Onyx';
+const SUCCESS_COLOR = 0x2ECC71;
+const ERROR_COLOR = 0xE74C3C;
 
-function divider(dividerLine = true) {
+function divider() {
         return new SeparatorBuilder()
                 .setSpacing(SeparatorSpacingSize.Small)
-                .setDivider(dividerLine);
+                .setDivider(true);
 }
 
 function channelMention(channel, fallback = 'Unknown') {
         return channel?.id ? `<#${channel.id}>` : fallback;
 }
 
-function moderatorMention(moderator, fallback = 'Unknown') {
+function moderatorName(moderator) {
+        if (moderator?.username) return moderator.username;
+        if (moderator?.tag) return moderator.tag;
         const id = moderator?.id || moderator?.user?.id;
-        return id ? `<@${id}>` : fallback;
+        return id ? `<@${id}>` : 'Unknown';
 }
 
 function withFlags(payload, ephemeral) {
@@ -33,19 +36,21 @@ function withFlags(payload, ephemeral) {
         return { ...payload, flags: payload.flags | MessageFlags.Ephemeral };
 }
 
-function card(title, icon, lines) {
-        const container = new ContainerBuilder().setAccentColor(0x2B2D31)
+function card({ title, icon, body, footer, color }) {
+        const container = new ContainerBuilder().setAccentColor(color)
                 .addTextDisplayComponents(
                         new TextDisplayBuilder().setContent(`### ${icon} ${title}`)
                 )
                 .addSeparatorComponents(divider())
                 .addTextDisplayComponents(
-                        new TextDisplayBuilder().setContent(lines.join('\n'))
-                )
-                .addSeparatorComponents(divider(false))
-                .addTextDisplayComponents(
-                        new TextDisplayBuilder().setContent(FOOTER)
+                        new TextDisplayBuilder().setContent(body)
                 );
+
+        if (footer) {
+                container.addTextDisplayComponents(
+                        new TextDisplayBuilder().setContent(footer)
+                );
+        }
 
         return {
                 components: [container],
@@ -55,23 +60,34 @@ function card(title, icon, lines) {
 }
 
 function locked({ channel, moderator }) {
-        return card('Channel Locked!', emojis.channelLocked, [
-                `${emojis.nickSuccess} **Channel:** ${channelMention(channel)}`,
-                `${emojis.nickUser} **Moderator:** ${moderatorMention(moderator)}`,
-                `${emojis.nickRight} **Status:** Locked for @everyone`,
-        ]);
+        return card({
+                title: 'Channel Locked',
+                icon: emojis.channelLocked,
+                color: SUCCESS_COLOR,
+                body: `• ${emojis.serverChannels} **Channel:** ${channelMention(channel)}\n` +
+                      `   ${emojis.nickRight} **Status:** Locked for @everyone`,
+                footer: `-# Updated by ${moderatorName(moderator)}`,
+        });
 }
 
 function unlocked({ channel, moderator }) {
-        return card('Channel Unlocked!', emojis.channelUnlocked, [
-                `${emojis.nickSuccess} **Channel:** ${channelMention(channel)}`,
-                `${emojis.nickUser} **Moderator:** ${moderatorMention(moderator)}`,
-                `${emojis.nickRight} **Status:** Unlocked for @everyone`,
-        ]);
+        return card({
+                title: 'Channel Unlocked',
+                icon: emojis.channelUnlocked,
+                color: SUCCESS_COLOR,
+                body: `• ${emojis.serverChannels} **Channel:** ${channelMention(channel)}\n` +
+                      `   ${emojis.nickRight} **Status:** Unlocked for @everyone`,
+                footer: `-# Updated by ${moderatorName(moderator)}`,
+        });
 }
 
 function error(title, text) {
-        return card(title, emojis.nickError, [text]);
+        return card({
+                title,
+                icon: emojis.nickError,
+                color: ERROR_COLOR,
+                body: text,
+        });
 }
 
 module.exports = {
