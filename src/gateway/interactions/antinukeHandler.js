@@ -19,6 +19,7 @@ const {
   UserSelectMenuBuilder
 } = require('discord.js');
 const { AntinukeConfig, AntinukeWhitelist } = require('../../data/models');
+const { setupCard, manualSetupCard, closedCard } = require('../../lib/antinukeSetupCard');
 const emojis = require('../../emojis.json');
 
 async function handle(interaction) {
@@ -379,6 +380,88 @@ async function handle(interaction) {
   }
 
   if (interaction.isButton()) {
+    if (id === 'antinuke_setup_auto') {
+      const guild = interaction.guild;
+      if (guild.ownerId !== interaction.user.id) {
+        return interaction.reply({
+          content: 'Only the server owner can configure antinuke.',
+          flags: MessageFlags.Ephemeral
+        });
+      }
+
+      const [config] = await AntinukeConfig.findOrCreate({
+        where: { guildId: guild.id },
+        defaults: { guildId: guild.id }
+      });
+      await config.update({ enabled: !config.enabled });
+
+      const extraowners = await AntinukeWhitelist.findAll({ where: { guildId: guild.id } });
+      return interaction.update(setupCard({ config, extraowners }));
+    }
+
+    if (id === 'antinuke_setup_manual') {
+      const guild = interaction.guild;
+      if (guild.ownerId !== interaction.user.id) {
+        return interaction.reply({
+          content: 'Only the server owner can configure antinuke.',
+          flags: MessageFlags.Ephemeral
+        });
+      }
+
+      const [config] = await AntinukeConfig.findOrCreate({
+        where: { guildId: guild.id },
+        defaults: { guildId: guild.id }
+      });
+      return interaction.update(manualSetupCard(config));
+    }
+
+    if (id === 'antinuke_setup_extraowner') {
+      const guild = interaction.guild;
+      if (guild.ownerId !== interaction.user.id) {
+        return interaction.reply({
+          content: 'Only the server owner can manage extraowners.',
+          flags: MessageFlags.Ephemeral
+        });
+      }
+
+      const container = new ContainerBuilder().setAccentColor(0x2B2D31)
+        .addTextDisplayComponents(
+          new TextDisplayBuilder().setContent('### Extraowners')
+        )
+        .addSeparatorComponents(
+          new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Small).setDivider(true)
+        )
+        .addTextDisplayComponents(
+          new TextDisplayBuilder().setContent('Select a user to add as an extraowner:')
+        )
+        .addActionRowComponents(
+          new ActionRowBuilder().addComponents(
+            new UserSelectMenuBuilder()
+              .setCustomId('antinuke_whitelist_add')
+              .setPlaceholder('Select extraowner')
+              .setMinValues(1)
+              .setMaxValues(1)
+          )
+        );
+
+      return interaction.update({
+        components: [container],
+        flags: MessageFlags.IsComponentsV2
+      });
+    }
+
+    if (id === 'antinuke_setup_close') {
+      const guild = interaction.guild;
+      if (guild.ownerId !== interaction.user.id) {
+        return interaction.reply({
+          content: 'Only the server owner can close antinuke setup.',
+          flags: MessageFlags.Ephemeral
+        });
+      }
+
+      return interaction.update(closedCard());
+    }
+
     if (id === 'antinuke_setup_next_1') {
       const guild = interaction.guild;
       if (guild.ownerId !== interaction.user.id) {
