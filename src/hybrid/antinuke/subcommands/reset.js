@@ -51,20 +51,20 @@ module.exports = {
             enabled: false,
             logChannelId: null,
             punishment: 'stripall',
-            threshold: 3,
+            threshold: 1,
             timeframe: 60,
             antiBan: true,
             antiKick: true,
             antiChannelCreate: true,
             antiChannelDelete: true,
-            antiChannelEdit: false,
+            antiChannelEdit: true,
             antiRoleCreate: true,
             antiRoleDelete: true,
             antiRoleUpdate: true,
             antiWebhook: true,
             antiBot: true,
-            antiGuildUpdate: false,
-            antiEmoji: false
+            antiGuildUpdate: true,
+            antiEmoji: true
         });
 
         await AntinukeWhitelist.destroy({ where: { guildId: guild.id } });

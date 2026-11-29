@@ -14,11 +14,6 @@ const {
 } = require('discord.js');
 const { AntinukeConfig, AntinukeWhitelist } = require('../../data/models');
 
-const actionTracker = new Map();
-const pendingPunishments = new Set();
-
-// These are single, high-impact changes. One occurrence is enough to act.
-const IMMEDIATE_ACTIONS = new Set(['guild_update', 'channel_edit', 'role_update']);
 
 const antinukeConfigCache = new Map();
 const whitelistCache = new Map();
@@ -44,52 +39,8 @@ function setCachedWhitelist(guildId, userId, val) {
     whitelistCache.set(`${guildId}:${userId}`, { val, ts: Date.now() });
 }
 
-function getTrackerKey(guildId, userId, action) {
-    return `${guildId}-${userId}-${action}`;
-}
-
-function trackAction(guildId, userId, action) {
-    const key = getTrackerKey(guildId, userId, action);
-    const now = Date.now();
-
-    if (!actionTracker.has(key)) {
-        actionTracker.set(key, []);
-    }
-
-    actionTracker.get(key).push(now);
-}
-
-function getActionCount(guildId, userId, action, timeframeMs) {
-    const key = getTrackerKey(guildId, userId, action);
-    const now = Date.now();
-
-    if (!actionTracker.has(key)) {
-        return 0;
-    }
-
-    const actions = actionTracker.get(key).filter(time => now - time < timeframeMs);
-
-    if (actions.length === 0) {
-        actionTracker.delete(key);
-    } else {
-        actionTracker.set(key, actions);
-    }
-
-    return actions.length;
-}
-
 function cleanupOldActions() {
     const now = Date.now();
-    const maxAge = 3600000;
-
-    for (const [key, times] of actionTracker.entries()) {
-        const recentTimes = times.filter(time => now - time < maxAge);
-        if (recentTimes.length === 0) {
-            actionTracker.delete(key);
-        } else if (recentTimes.length !== times.length) {
-            actionTracker.set(key, recentTimes);
-        }
-    }
 
     for (const [key, entry] of antinukeConfigCache.entries()) {
         if (now - entry.ts >= ANTINUKE_CACHE_TTL * 5) antinukeConfigCache.delete(key);
@@ -216,17 +167,7 @@ async function handleAntiAction(guild, executor, action, config) {
     if (executor.id === guild.client.user.id) return;
     if (await isWhitelisted(guild.id, executor.id, action)) return;
 
-    trackAction(guild.id, executor.id, action);
-    const count = getActionCount(guild.id, executor.id, action, config.timeframe * 1000);
-    const requiredCount = IMMEDIATE_ACTIONS.has(action) ? 1 : config.threshold;
-
-    if (count >= requiredCount) {
-        const punishKey = `${guild.id}:${executor.id}`;
-        if (pendingPunishments.has(punishKey)) return;
-        pendingPunishments.add(punishKey);
-        setTimeout(() => pendingPunishments.delete(punishKey), 30000);
-        await executePunishment(guild, executor, config, `Mass ${action} detected (${count} actions)`);
-    }
+    await executePunishment(guild, executor, config, `Unauthorized ${action}`);
 }
 
 module.exports = {

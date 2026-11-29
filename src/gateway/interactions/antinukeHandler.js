@@ -162,26 +162,13 @@ async function handle(interaction) {
 
       const container = new ContainerBuilder().setAccentColor(0x2B2D31)
         .addTextDisplayComponents(
-          new TextDisplayBuilder().setContent('# Antinuke Setup\n**Step 2 of 3** - Threshold & Punishment')
+          new TextDisplayBuilder().setContent('# Antinuke Setup\n**Step 2 of 3** - Punishment')
         )
         .addSeparatorComponents(
           new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Small).setDivider(true)
         )
         .addTextDisplayComponents(
-          new TextDisplayBuilder().setContent('Configure how many actions trigger antinuke and what punishment to apply:')
-        )
-        .addActionRowComponents(
-          new ActionRowBuilder().addComponents(
-            new StringSelectMenuBuilder()
-              .setCustomId('antinuke_threshold_select')
-              .setPlaceholder('Select threshold')
-              .addOptions(
-                new StringSelectMenuOptionBuilder().setLabel('2 actions').setValue('2').setDefault(config.threshold === 2),
-                new StringSelectMenuOptionBuilder().setLabel('3 actions').setValue('3').setDefault(config.threshold === 3),
-                new StringSelectMenuOptionBuilder().setLabel('5 actions').setValue('5').setDefault(config.threshold === 5),
-                new StringSelectMenuOptionBuilder().setLabel('10 actions').setValue('10').setDefault(config.threshold === 10)
-              )
-          )
+          new TextDisplayBuilder().setContent('Antinuke acts instantly on the first unauthorized action.\nChoose the punishment to apply:')
         )
         .addActionRowComponents(
           new ActionRowBuilder().addComponents(
@@ -214,72 +201,6 @@ async function handle(interaction) {
       });
     }
 
-    if (id === 'antinuke_threshold_select') {
-      const guild = interaction.guild;
-      if (guild.ownerId !== interaction.user.id) {
-        return interaction.reply({
-          content: 'Only the server owner can configure antinuke.',
-          flags: MessageFlags.Ephemeral
-        });
-      }
-
-      const threshold = parseInt(interaction.values[0]);
-      await AntinukeConfig.update({ threshold }, { where: { guildId: guild.id } });
-      const config = await AntinukeConfig.findOne({ where: { guildId: guild.id } });
-
-      const container = new ContainerBuilder().setAccentColor(0x2B2D31)
-        .addTextDisplayComponents(
-          new TextDisplayBuilder().setContent('# Antinuke Setup\n**Step 2 of 3** - Threshold & Punishment')
-        )
-        .addSeparatorComponents(
-          new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Small).setDivider(true)
-        )
-        .addTextDisplayComponents(
-          new TextDisplayBuilder().setContent('Configure how many actions trigger antinuke and what punishment to apply:')
-        )
-        .addActionRowComponents(
-          new ActionRowBuilder().addComponents(
-            new StringSelectMenuBuilder()
-              .setCustomId('antinuke_threshold_select')
-              .setPlaceholder('Select threshold')
-              .addOptions(
-                new StringSelectMenuOptionBuilder().setLabel('2 actions').setValue('2').setDefault(config.threshold === 2),
-                new StringSelectMenuOptionBuilder().setLabel('3 actions').setValue('3').setDefault(config.threshold === 3),
-                new StringSelectMenuOptionBuilder().setLabel('5 actions').setValue('5').setDefault(config.threshold === 5),
-                new StringSelectMenuOptionBuilder().setLabel('10 actions').setValue('10').setDefault(config.threshold === 10)
-              )
-          )
-        )
-        .addActionRowComponents(
-          new ActionRowBuilder().addComponents(
-            new StringSelectMenuBuilder()
-              .setCustomId('antinuke_punishment_select')
-              .setPlaceholder('Select punishment')
-              .addOptions(
-                new StringSelectMenuOptionBuilder().setLabel('Strip All Roles').setDescription('Remove all roles from the violator').setValue('stripall').setDefault(config.punishment === 'stripall'),
-                new StringSelectMenuOptionBuilder().setLabel('Kick').setDescription('Kick the violator from the server').setValue('kick').setDefault(config.punishment === 'kick'),
-                new StringSelectMenuOptionBuilder().setLabel('Ban').setDescription('Ban the violator from the server').setValue('ban').setDefault(config.punishment === 'ban')
-              )
-          )
-        )
-        .addActionRowComponents(
-          new ActionRowBuilder().addComponents(
-            new ButtonBuilder()
-              .setCustomId('antinuke_setup_next_2')
-              .setLabel('Next')
-              .setStyle(ButtonStyle.Primary),
-            new ButtonBuilder()
-              .setCustomId('antinuke_setup_cancel')
-              .setLabel('Cancel')
-              .setStyle(ButtonStyle.Secondary)
-          )
-        );
-
-      return interaction.update({
-        components: [container],
-        flags: MessageFlags.IsComponentsV2
-      });
-    }
   }
 
   if (interaction.isUserSelectMenu()) {
@@ -480,26 +401,13 @@ async function handle(interaction) {
 
       const container = new ContainerBuilder().setAccentColor(0x2B2D31)
         .addTextDisplayComponents(
-          new TextDisplayBuilder().setContent('# Antinuke Setup\n**Step 2 of 3** - Threshold & Punishment')
+          new TextDisplayBuilder().setContent('# Antinuke Setup\n**Step 2 of 3** - Punishment')
         )
         .addSeparatorComponents(
           new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Small).setDivider(true)
         )
         .addTextDisplayComponents(
-          new TextDisplayBuilder().setContent('Configure how many actions trigger antinuke and what punishment to apply:')
-        )
-        .addActionRowComponents(
-          new ActionRowBuilder().addComponents(
-            new StringSelectMenuBuilder()
-              .setCustomId('antinuke_threshold_select')
-              .setPlaceholder('Select threshold')
-              .addOptions(
-                new StringSelectMenuOptionBuilder().setLabel('2 actions').setValue('2'),
-                new StringSelectMenuOptionBuilder().setLabel('3 actions').setValue('3').setDefault(true),
-                new StringSelectMenuOptionBuilder().setLabel('5 actions').setValue('5'),
-                new StringSelectMenuOptionBuilder().setLabel('10 actions').setValue('10')
-              )
-          )
+          new TextDisplayBuilder().setContent('Antinuke acts instantly on the first unauthorized action.\nChoose the punishment to apply:')
         )
         .addActionRowComponents(
           new ActionRowBuilder().addComponents(
@@ -626,7 +534,7 @@ async function handle(interaction) {
         .addTextDisplayComponents(
           new TextDisplayBuilder().setContent(
             `Your server is now protected!\n\n` +
-            `**Threshold:** ${config.threshold} actions in ${config.timeframe}s\n` +
+            `**Trigger:** Instant on the first unauthorized action\n` +
             `**Punishment:** ${punishmentLabels[config.punishment]}\n` +
             `**Log Channel:** ${config.logChannelId ? `<#${config.logChannelId}>` : 'Not set'}\n\n` +
             `**Enabled Modules:**\n${enabledModules.map(m => `${emojis.enabled} ${m}`).join('\n') || 'None'}`
@@ -979,20 +887,7 @@ async function handle(interaction) {
           new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Small).setDivider(true)
         )
         .addTextDisplayComponents(
-          new TextDisplayBuilder().setContent('Configure threshold and punishment:')
-        )
-        .addActionRowComponents(
-          new ActionRowBuilder().addComponents(
-            new StringSelectMenuBuilder()
-              .setCustomId('antinuke_threshold_select')
-              .setPlaceholder('Select threshold')
-              .addOptions(
-                new StringSelectMenuOptionBuilder().setLabel('2 actions').setValue('2').setDefault(config.threshold === 2),
-                new StringSelectMenuOptionBuilder().setLabel('3 actions').setValue('3').setDefault(config.threshold === 3),
-                new StringSelectMenuOptionBuilder().setLabel('5 actions').setValue('5').setDefault(config.threshold === 5),
-                new StringSelectMenuOptionBuilder().setLabel('10 actions').setValue('10').setDefault(config.threshold === 10)
-              )
-          )
+          new TextDisplayBuilder().setContent('Antinuke acts instantly on the first unauthorized action.\nConfigure punishment and logging:')
         )
         .addActionRowComponents(
           new ActionRowBuilder().addComponents(

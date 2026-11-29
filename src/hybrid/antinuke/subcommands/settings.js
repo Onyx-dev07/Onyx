@@ -97,7 +97,7 @@ module.exports = {
             )
             .addTextDisplayComponents(
                 new TextDisplayBuilder().setContent(
-                    `**Threshold:** ${config.threshold} actions in ${config.timeframe}s\n` +
+                    `**Trigger:** Instant on the first unauthorized action\n` +
                     `**Punishment:** ${punishmentLabels[config.punishment] || config.punishment}\n` +
                     `**Log Channel:** ${config.logChannelId ? `<#${config.logChannelId}>` : 'Not set'}\n` +
                     `**Whitelisted Users:** ${whitelistCount}`

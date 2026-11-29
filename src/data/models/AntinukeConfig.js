@@ -15,7 +15,7 @@ class AntinukeConfig extends BaseModel {
                 enabled: { type: DataTypes.BOOLEAN, defaultValue: false, comment: 'Whether antinuke is enabled' },
                 logChannelId: { type: DataTypes.STRING, allowNull: true, comment: 'Channel for antinuke logs' },
                 punishment: { type: DataTypes.STRING, defaultValue: 'stripall', comment: 'Punishment: stripall, kick, ban' },
-                threshold: { type: DataTypes.INTEGER, defaultValue: 3, comment: 'Number of actions before triggering' },
+                threshold: { type: DataTypes.INTEGER, defaultValue: 1, comment: 'Number of actions before triggering' },
                 timeframe: { type: DataTypes.INTEGER, defaultValue: 60, comment: 'Timeframe in seconds' },
                 antiBan: { type: DataTypes.BOOLEAN, defaultValue: true, comment: 'Monitor mass bans' },
                 antiKick: { type: DataTypes.BOOLEAN, defaultValue: true, comment: 'Monitor mass kicks' },
