@@ -24,7 +24,7 @@ const categories = {
         name: 'Moderation',
         description: 'Ban, kick, mute, lock & more',
         catEmoji: 'cat_moderation',
-        commands: ['kick', 'ban', 'softban', 'unban', 'slowmode', 'lock', 'unlock', 'tempban', 'mute', 'unmute', 'temprole', 'rolegive', 'roleremove', 'nick']
+        commands: ['kick', 'ban', 'softban', 'unban', 'slowmode', 'lock', 'unlock', 'tempban', 'mute', 'unmute', 'temprole', 'rolegive', 'roletake', 'nick']
     },
     antinuke: {
         name: 'Antinuke',

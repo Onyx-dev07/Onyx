@@ -6,9 +6,9 @@ const { PermissionFlagsBits } = require('discord.js');
 const roleCards = require('../../../lib/roleActionCard');
 
 module.exports = {
-  name: 'roleremove',
-  description: 'Remove a role from a user',
-  aliases: ['removerole', 'takerole'],
+  name: 'roletake',
+  description: 'Take a role from a user',
+  aliases: ['roleremove', 'removerole', 'takerole'],
 
   async execute(message, args) {
     if (!message.member.permissions.has(PermissionFlagsBits.ManageRoles))
@@ -59,7 +59,7 @@ module.exports = {
       return message.reply(roleCards.doesNotHave({ member: targetMember, role }));
 
     try {
-      await targetMember.roles.remove(role, `[ROLEREMOVE] By ${message.author.tag}`);
+      await targetMember.roles.remove(role, `[ROLETAKE] By ${message.author.tag}`);
       return message.reply(roleCards.taken({
         member: targetMember,
         role,

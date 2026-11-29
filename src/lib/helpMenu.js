@@ -169,7 +169,7 @@ const registry = {
       { name: 'unmute <user>',                  description: 'Unmute a user' },
       { name: 'temprole <user> <role> <dur>',   description: 'Temporarily assign a role' },
       { name: 'rolegive <user> <role>',         description: 'Give a role to a user' },
-      { name: 'roleremove <user> <role>',       description: 'Remove a role from a user' },
+      { name: 'roletake <user> <role>',        description: 'Take a role from a user' },
       { name: 'nick <user> [nickname]',         description: 'Change or remove a member\'s server nickname' },
     ]
   },

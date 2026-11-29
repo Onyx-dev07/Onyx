@@ -10,8 +10,8 @@ function send(interaction, payload, ephemeral = false) {
 }
 
 module.exports = {
-  name: 'roleremove',
-  description: 'Remove a role from a user',
+  name: 'roletake',
+  description: 'Take a role from a user',
 
   async execute(interaction) {
     const targetMember = interaction.options.getMember('user');
@@ -36,7 +36,7 @@ module.exports = {
       return send(interaction, roleCards.doesNotHave({ member: targetMember, role }), true);
 
     try {
-      await targetMember.roles.remove(role, `[ROLEREMOVE] By ${interaction.user.tag}`);
+      await targetMember.roles.remove(role, `[ROLETAKE] By ${interaction.user.tag}`);
       return send(interaction, roleCards.taken({
         member: targetMember,
         role,

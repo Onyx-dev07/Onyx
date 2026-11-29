@@ -268,16 +268,16 @@ module.exports = {
     )
     .addSubcommand(subcommand =>
       subcommand
-        .setName('roleremove')
-        .setDescription('Remove a role from a user')
+        .setName('roletake')
+        .setDescription('Take a role from a user')
         .addUserOption(option =>
           option.setName('user')
-            .setDescription('The user to remove the role from')
+            .setDescription('The user to take the role from')
             .setRequired(true)
         )
         .addRoleOption(option =>
           option.setName('role')
-            .setDescription('The role to remove')
+            .setDescription('The role to take')
             .setRequired(true)
         )
     ),
