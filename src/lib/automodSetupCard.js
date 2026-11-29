@@ -69,6 +69,11 @@ function moduleUpdateData(selectedModules = []) {
 }
 
 function automodSetupCard(config) {
+        const enabledCount = AUTOMOD_MODULES.filter(({ key }) => Boolean(config?.[key])).length;
+        const status = config?.enabled
+                ? `${TICK_EMOJI} Enabled`
+                : `${CROSS_EMOJI} Disabled`;
+
         const statusLines = AUTOMOD_MODULES.map(({ key, name }) => {
                 const icon = config?.[key] ? TICK_EMOJI : CROSS_EMOJI;
                 return `${icon} : ${name}`;
@@ -77,6 +82,15 @@ function automodSetupCard(config) {
         const container = new ContainerBuilder().setAccentColor(ACCENT_COLOR)
                 .addTextDisplayComponents(
                         new TextDisplayBuilder().setContent('### Automod Setup')
+                )
+                .addSeparatorComponents(divider())
+                .addTextDisplayComponents(
+                        new TextDisplayBuilder().setContent(
+                                `Status: ${status}\n` +
+                                `Active Modules: ${enabledCount}/${AUTOMOD_MODULES.length}\n\n` +
+                                'Automatically filters spam, links, mentions, and other unwanted content.\n' +
+                                'Changes save as soon as you select a module or press a button.'
+                        )
                 )
                 .addSeparatorComponents(divider())
                 .addTextDisplayComponents(
@@ -113,9 +127,18 @@ function automodSetupCard(config) {
 }
 
 function editModulesCard(config) {
+        const enabledCount = AUTOMOD_MODULES.filter(({ key }) => Boolean(config?.[key])).length;
+
         const container = new ContainerBuilder().setAccentColor(ACCENT_COLOR)
                 .addTextDisplayComponents(
                         new TextDisplayBuilder().setContent('### Edit Modules')
+                )
+                .addSeparatorComponents(divider())
+                .addTextDisplayComponents(
+                        new TextDisplayBuilder().setContent(
+                                `Active Modules: ${enabledCount}/${AUTOMOD_MODULES.length}\n\n` +
+                                'Selections save automatically when you press Done.'
+                        )
                 )
                 .addSeparatorComponents(divider())
                 .addTextDisplayComponents(

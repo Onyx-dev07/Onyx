@@ -59,6 +59,7 @@ function setupCard({ config, extraowners = [] }) {
         const status = config?.enabled
                 ? `${emojis.success} Enabled`
                 : `${emojis.cross} Disabled`;
+        const enabledCount = ANTINUKE_MODULES.filter(({ key }) => Boolean(config?.[key])).length;
 
         const container = new ContainerBuilder().setAccentColor(ACCENT_COLOR)
                 .addTextDisplayComponents(
@@ -68,11 +69,13 @@ function setupCard({ config, extraowners = [] }) {
                 .addTextDisplayComponents(
                         new TextDisplayBuilder().setContent(
                                 'Enhance server security with Antinuke and extra owners.\n\n' +
-                                `Current Status: ${status}\n\n` +
+                                `Current Status: ${status}\n` +
+                                `Active Modules: ${enabledCount}/${ANTINUKE_MODULES.length}\n\n` +
                                 'Current Extraowners:\n\n' +
                                 `${extraownerMentions(extraowners)}\n\n` +
                                 'Auto Setup: Quick enable or disable.\n' +
                                 'Manual Setup: Choose modules, limits, punishment, auto recovery and logs.\n\n' +
+                                'Changes save automatically when a module or step is confirmed.\n\n' +
                                 'Both setup methods create two bot-only Administrator roles when saved. ' +
                                 'Recovery runs only while Antinuke and Auto Recovery are enabled.'
                         )
@@ -116,7 +119,10 @@ function manualSetupCard(config) {
                 )
                 .addSeparatorComponents(divider())
                 .addTextDisplayComponents(
-                        new TextDisplayBuilder().setContent('Select which protection modules to enable:')
+                        new TextDisplayBuilder().setContent(
+                                'Select which protection modules to enable:\n' +
+                                'Your selection saves when you press Next.'
+                        )
                 )
                 .addActionRowComponents(
                         new ActionRowBuilder().addComponents(
