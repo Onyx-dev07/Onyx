@@ -16,6 +16,7 @@ const {
     ButtonStyle
 } = require('discord.js');
 const { AutomodConfig } = require('../../../data/models');
+const { automodSetupCard, moduleUpdateData } = require('../../../lib/automodSetupCard');
 
 module.exports = {
     name: 'setup',
@@ -36,80 +37,16 @@ module.exports = {
             });
         }
 
-        const [config] = await AutomodConfig.findOrCreate({ where: { guildId: guild.id }, defaults: { guildId: guild.id } });
-
-        const container = new ContainerBuilder().setAccentColor(0x2B2D31)
-            .addTextDisplayComponents(
-                new TextDisplayBuilder().setContent('# AutoMod Setup\n**Step 1 of 3** - Select Modules')
-            )
-            .addSeparatorComponents(
-                new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Small).setDivider(true)
-            )
-            .addTextDisplayComponents(
-                new TextDisplayBuilder().setContent('Select which protection modules to enable:')
-            )
-            .addActionRowComponents(
-                new ActionRowBuilder().addComponents(
-                    new StringSelectMenuBuilder()
-                        .setCustomId('automod_setup_modules')
-                        .setPlaceholder('Select modules to enable')
-                        .setMinValues(0)
-                        .setMaxValues(7)
-                        .addOptions(
-                            new StringSelectMenuOptionBuilder()
-                                .setLabel('Anti-Spam')
-                                .setDescription('Rate limit messages to prevent spam')
-                                .setValue('antiSpam')
-                                .setDefault(config.antiSpam),
-                            new StringSelectMenuOptionBuilder()
-                                .setLabel('Anti-Link')
-                                .setDescription('Block all external links')
-                                .setValue('antiLink')
-                                .setDefault(config.antiLink),
-                            new StringSelectMenuOptionBuilder()
-                                .setLabel('Anti-Invite')
-                                .setDescription('Block Discord invite links')
-                                .setValue('antiInvite')
-                                .setDefault(config.antiInvite),
-                            new StringSelectMenuOptionBuilder()
-                                .setLabel('Anti-Bad Words')
-                                .setDescription('Filter banned words')
-                                .setValue('antiBadWords')
-                                .setDefault(config.antiBadWords),
-                            new StringSelectMenuOptionBuilder()
-                                .setLabel('Anti-Mass Mention')
-                                .setDescription('Limit mentions per message')
-                                .setValue('antiMassMention')
-                                .setDefault(config.antiMassMention),
-                            new StringSelectMenuOptionBuilder()
-                                .setLabel('Anti-Caps')
-                                .setDescription('Block excessive capital letters')
-                                .setValue('antiCaps')
-                                .setDefault(config.antiCaps)
-                        ,
-                            new StringSelectMenuOptionBuilder()
-                                .setLabel('Anti-Ping')
-                                .setDescription('Block @everyone / @here pings')
-                                .setValue('antiPing')
-                                .setDefault(config.antiPing)
-                        )
-                )
-            )
-            .addActionRowComponents(
-                new ActionRowBuilder().addComponents(
-                    new ButtonBuilder()
-                        .setCustomId('automod_setup_next_1')
-                        .setLabel('Configure Punishments')
-                        .setStyle(ButtonStyle.Primary),
-                    new ButtonBuilder()
-                        .setCustomId('automod_setup_cancel')
-                        .setLabel('Cancel')
-                        .setStyle(ButtonStyle.Secondary)
-                )
-            );
+        const [config] = await AutomodConfig.findOrCreate({
+            where: { guildId: guild.id },
+            defaults: {
+                guildId: guild.id,
+                ...moduleUpdateData([])
+            }
+        });
 
         return interactionOrMessage.reply({
-            components: [container],
+            ...automodSetupCard(config),
             flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
         });
     }

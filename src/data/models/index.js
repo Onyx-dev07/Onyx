@@ -139,6 +139,30 @@ const syncDatabase = async () => {
         });
     }
 
+    const automodCols = await qi.describeTable('automod_config').catch(() => null);
+    if (automodCols) {
+        const newAutomodModules = [
+            'antiEmojiSpam',
+            'antiNSFWLink',
+            'antiAttachmentSpam',
+            'antiZalgoSpam',
+            'similarMessageSpam',
+            'characterLimitSpam',
+            'newLineSpam',
+            'imageModeration',
+        ];
+
+        for (const column of newAutomodModules) {
+            if (!automodCols[column]) {
+                await qi.addColumn('automod_config', column, {
+                    type: require('sequelize').DataTypes.BOOLEAN,
+                    allowNull: false,
+                    defaultValue: false,
+                });
+            }
+        }
+    }
+
     await Promise.all([
         safeAddIndex(qi, 'giveaways',       ['ended', 'endTime'],          { name: 'giveaways_ended_endtime' }),
         safeAddIndex(qi, 'giveaways',       ['guildId'],                   { name: 'giveaways_guild_id' }),

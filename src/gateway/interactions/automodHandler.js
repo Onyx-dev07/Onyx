@@ -20,6 +20,13 @@ const {
   RoleSelectMenuBuilder
 } = require('discord.js');
 const { AutomodConfig, AutomodWhitelist } = require('../../data/models');
+const {
+  AUTOMOD_MODULES,
+  automodSetupCard,
+  closedCard,
+  editModulesCard,
+  moduleUpdateData,
+} = require('../../lib/automodSetupCard');
 const emojis = require('../../emojis.json');
 
 async function handle(interaction) {
@@ -34,36 +41,24 @@ async function handle(interaction) {
         });
       }
 
-      let selectedModules = [];
+      const [config] = await AutomodConfig.findOrCreate({
+        where: { guildId: interaction.guild.id },
+        defaults: { guildId: interaction.guild.id }
+      });
 
-      if (interaction.client.automodSetup?.has(interaction.user.id)) {
-        const session = interaction.client.automodSetup.get(interaction.user.id);
-        selectedModules = session.selectedModules || [];
-      }
-
-      if (selectedModules.length === 0) {
-        const config = await AutomodConfig.findOne({ where: { guildId: interaction.guild.id } });
-        if (config) {
-          const possibleModules = ['antiSpam', 'antiLink', 'antiInvite', 'antiBadWords', 'antiMassMention', 'antiCaps', 'antiPing'];
-          selectedModules = possibleModules.filter(mod => config[mod]);
-        }
-      }
-
-      if (selectedModules.length === 0) {
-        return interaction.reply({
-          content: 'Please select at least one module from the dropdown first.',
-          flags: MessageFlags.Ephemeral
-        });
-      }
+      const allModules = AUTOMOD_MODULES.map(({ key }) => key);
+      await config.update({
+        ...moduleUpdateData(allModules),
+        enabled: true
+      });
 
       if (!interaction.client.automodSetup) interaction.client.automodSetup = new Map();
       interaction.client.automodSetup.set(interaction.user.id, {
         guildId: interaction.guild.id,
-        selectedModules
+        selectedModules: allModules
       });
 
-      const setupModule = require('../../hybrid/automod/subcommands/setup');
-      await setupModule.step2(interaction, selectedModules);
+      await interaction.update(automodSetupCard(config));
       return true;
     }
 
@@ -102,13 +97,7 @@ async function handle(interaction) {
 
         const updateData = {
           enabled: true,
-          antiSpam: selectedModules.includes('antiSpam'),
-          antiLink: selectedModules.includes('antiLink'),
-          antiInvite: selectedModules.includes('antiInvite'),
-          antiBadWords: selectedModules.includes('antiBadWords'),
-          antiMassMention: selectedModules.includes('antiMassMention'),
-          antiCaps: selectedModules.includes('antiCaps'),
-          antiPing: selectedModules.includes('antiPing')
+          ...moduleUpdateData(selectedModules)
         };
 
         await AutomodConfig.update(updateData, { where: { guildId: interaction.guild.id } });
@@ -178,74 +167,22 @@ async function handle(interaction) {
         });
       }
 
-      let config = await AutomodConfig.findOne({ where: { guildId: interaction.guild.id } });
-      if (!config) {
-        config = await AutomodConfig.create({ guildId: interaction.guild.id });
-      }
-
-      const container = new ContainerBuilder().setAccentColor(0x2B2D31)
-        .addTextDisplayComponents(
-          new TextDisplayBuilder().setContent('# AutoMod Setup\n**Step 1 of 3** - Select Modules')
-        )
-        .addSeparatorComponents(
-          new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Small).setDivider(true)
-        )
-        .addTextDisplayComponents(
-          new TextDisplayBuilder().setContent('Select which protection modules to enable:')
-        )
-        .addActionRowComponents(
-          new ActionRowBuilder().addComponents(
-            new StringSelectMenuBuilder()
-              .setCustomId('automod_setup_modules')
-              .setPlaceholder('Select modules to enable')
-              .setMinValues(0)
-              .setMaxValues(7)
-              .addOptions(
-                new StringSelectMenuOptionBuilder().setLabel('Anti-Spam').setDescription('Rate limit messages').setValue('antiSpam').setDefault(config.antiSpam),
-                new StringSelectMenuOptionBuilder().setLabel('Anti-Link').setDescription('Block external links').setValue('antiLink').setDefault(config.antiLink),
-                new StringSelectMenuOptionBuilder().setLabel('Anti-Invite').setDescription('Block Discord invites').setValue('antiInvite').setDefault(config.antiInvite),
-                new StringSelectMenuOptionBuilder().setLabel('Anti-Bad Words').setDescription('Filter banned words').setValue('antiBadWords').setDefault(config.antiBadWords),
-                new StringSelectMenuOptionBuilder().setLabel('Anti-Mass Mention').setDescription('Limit mentions').setValue('antiMassMention').setDefault(config.antiMassMention),
-                new StringSelectMenuOptionBuilder().setLabel('Anti-Caps').setDescription('Block excessive caps').setValue('antiCaps').setDefault(config.antiCaps),
-                new StringSelectMenuOptionBuilder().setLabel('Anti-Ping').setDescription('Block @everyone/@here').setValue('antiPing').setDefault(config.antiPing)
-              )
-          )
-        )
-        .addActionRowComponents(
-          new ActionRowBuilder().addComponents(
-            new ButtonBuilder()
-              .setCustomId('automod_setup_next_1')
-              .setLabel('Configure Punishments')
-              .setStyle(ButtonStyle.Primary),
-            new ButtonBuilder()
-              .setCustomId('automod_setup_cancel')
-              .setLabel('Cancel')
-              .setStyle(ButtonStyle.Secondary)
-          )
-        );
-
-      return interaction.update({
-        components: [container],
-        flags: MessageFlags.IsComponentsV2
+      const [config] = await AutomodConfig.findOrCreate({
+        where: { guildId: interaction.guild.id },
+        defaults: { guildId: interaction.guild.id }
       });
+
+      await interaction.update(automodSetupCard(config));
+      return true;
     }
 
     if (id === 'automod_setup_cancel') {
-      const container = new ContainerBuilder().setAccentColor(0x2B2D31)
-        .addTextDisplayComponents(
-          new TextDisplayBuilder().setContent('# AutoMod Setup Cancelled')
-        )
-        .addSeparatorComponents(
-          new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Small).setDivider(true)
-        )
-        .addTextDisplayComponents(
-          new TextDisplayBuilder().setContent('Setup process has been cancelled. No changes were applied.')
-        );
+      if (interaction.client.automodSetup?.has(interaction.user.id)) {
+        interaction.client.automodSetup.delete(interaction.user.id);
+      }
 
-      return interaction.update({
-        components: [container],
-        flags: MessageFlags.IsComponentsV2
-      });
+      await interaction.update(closedCard());
+      return true;
     }
 
     if (id === 'automod_setup_finish') {
@@ -326,47 +263,8 @@ async function handle(interaction) {
       const config = await AutomodConfig.findOne({ where: { guildId: interaction.guild.id } });
       if (!config) return false;
 
-      const container = new ContainerBuilder().setAccentColor(0x2B2D31)
-        .addTextDisplayComponents(
-          new TextDisplayBuilder().setContent('### Edit Modules')
-        )
-        .addSeparatorComponents(
-          new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Small).setDivider(true)
-        )
-        .addTextDisplayComponents(
-          new TextDisplayBuilder().setContent('Select which protection modules to enable:')
-        )
-        .addActionRowComponents(
-          new ActionRowBuilder().addComponents(
-            new StringSelectMenuBuilder()
-              .setCustomId('automod_setup_modules')
-              .setPlaceholder('Select modules to enable')
-              .setMinValues(0)
-              .setMaxValues(7)
-              .addOptions(
-                new StringSelectMenuOptionBuilder().setLabel('Anti-Spam').setDescription('Rate limit messages').setValue('antiSpam').setDefault(config.antiSpam),
-                new StringSelectMenuOptionBuilder().setLabel('Anti-Link').setDescription('Block external links').setValue('antiLink').setDefault(config.antiLink),
-                new StringSelectMenuOptionBuilder().setLabel('Anti-Invite').setDescription('Block Discord invites').setValue('antiInvite').setDefault(config.antiInvite),
-                new StringSelectMenuOptionBuilder().setLabel('Anti-Bad Words').setDescription('Filter banned words').setValue('antiBadWords').setDefault(config.antiBadWords),
-                new StringSelectMenuOptionBuilder().setLabel('Anti-Mass Mention').setDescription('Limit mentions').setValue('antiMassMention').setDefault(config.antiMassMention),
-                new StringSelectMenuOptionBuilder().setLabel('Anti-Caps').setDescription('Block excessive caps').setValue('antiCaps').setDefault(config.antiCaps),
-                new StringSelectMenuOptionBuilder().setLabel('Anti-Ping').setDescription('Block @everyone/@here').setValue('antiPing').setDefault(config.antiPing)
-              )
-          )
-        )
-        .addActionRowComponents(
-          new ActionRowBuilder().addComponents(
-            new ButtonBuilder()
-              .setCustomId('automod_edit_done')
-              .setLabel('Done')
-              .setStyle(ButtonStyle.Success)
-          )
-        );
-
-      return interaction.update({
-        components: [container],
-        flags: MessageFlags.IsComponentsV2
-      });
+      await interaction.update(editModulesCard(config));
+      return true;
     }
 
     if (id === 'automod_edit_settings') {
@@ -724,14 +622,41 @@ async function handle(interaction) {
         });
       }
 
-      if (!interaction.client.automodSetup) interaction.client.automodSetup = new Map();
-
-      interaction.client.automodSetup.set(interaction.user.id, {
-        guildId: interaction.guild.id,
-        selectedModules: interaction.values || []
+      const [config] = await AutomodConfig.findOrCreate({
+        where: { guildId: interaction.guild.id },
+        defaults: { guildId: interaction.guild.id }
       });
 
-      return interaction.deferUpdate();
+      const selectedModules = interaction.values || [];
+      await config.update(moduleUpdateData(selectedModules));
+
+      if (!interaction.client.automodSetup) interaction.client.automodSetup = new Map();
+      interaction.client.automodSetup.set(interaction.user.id, {
+        guildId: interaction.guild.id,
+        selectedModules
+      });
+
+      await interaction.update(automodSetupCard(config));
+      return true;
+    }
+
+    if (id === 'automod_edit_modules_select') {
+      if (!interaction.member.permissions.has('ManageGuild')) {
+        return interaction.reply({
+          content: 'You need **Manage Server** permission.',
+          flags: MessageFlags.Ephemeral
+        });
+      }
+
+      const [config] = await AutomodConfig.findOrCreate({
+        where: { guildId: interaction.guild.id },
+        defaults: { guildId: interaction.guild.id }
+      });
+
+      await config.update(moduleUpdateData(interaction.values || []));
+
+      await interaction.update(editModulesCard(config));
+      return true;
     }
 
     if (id.startsWith('automod_punishment_')) {

@@ -34,6 +34,14 @@ class AutomodConfig extends BaseModel {
                 antiMassMention: { type: DataTypes.BOOLEAN, defaultValue: true, comment: 'Limit mentions' },
                 antiCaps: { type: DataTypes.BOOLEAN, defaultValue: false, comment: 'Block excessive caps' },
                 antiPing: { type: DataTypes.BOOLEAN, defaultValue: false, comment: 'Block @everyone / @here pings' },
+                antiEmojiSpam: { type: DataTypes.BOOLEAN, defaultValue: false, comment: 'Block emoji spam' },
+                antiNSFWLink: { type: DataTypes.BOOLEAN, defaultValue: false, comment: 'Block NSFW links' },
+                antiAttachmentSpam: { type: DataTypes.BOOLEAN, defaultValue: false, comment: 'Block attachment spam' },
+                antiZalgoSpam: { type: DataTypes.BOOLEAN, defaultValue: false, comment: 'Block zalgo text' },
+                similarMessageSpam: { type: DataTypes.BOOLEAN, defaultValue: false, comment: 'Block repeated similar messages' },
+                characterLimitSpam: { type: DataTypes.BOOLEAN, defaultValue: false, comment: 'Block overlong messages' },
+                newLineSpam: { type: DataTypes.BOOLEAN, defaultValue: false, comment: 'Block excessive new lines' },
+                imageModeration: { type: DataTypes.BOOLEAN, defaultValue: false, comment: 'Moderate image content' },
 
                 // Thresholds
                 spamThreshold: { type: DataTypes.INTEGER, defaultValue: 5, comment: 'Messages per interval' },
