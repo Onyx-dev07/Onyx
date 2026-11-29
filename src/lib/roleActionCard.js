@@ -13,6 +13,7 @@ const emojis = require('../emojis.json');
 
 const SUCCESS_COLOR = 0x2ECC71;
 const ERROR_COLOR = 0xE74C3C;
+const DIVIDER_LINE = '───────────────────────';
 
 function divider() {
         return new SeparatorBuilder()
@@ -76,9 +77,10 @@ function given({ member, role, actor, count }) {
                 title: 'Roles Given',
                 icon: emojis.nickSuccess,
                 color: SUCCESS_COLOR,
-                body: `• ${emojis.nickUser} **Member:** ${userMention(member)}\n` +
+                body: `${DIVIDER_LINE}\n` +
+                      `• ${emojis.nickUser} **Member:** ${userMention(member)}\n` +
                       `   ${emojis.nickRight} **Given (${total}):** ${roleMentions(role)}`,
-                footer: `-# Updated by ${actorName(actor)}`,
+                footer: `${DIVIDER_LINE}\n-# Updated by ${actorName(actor)}`,
         });
 }
 
@@ -91,9 +93,10 @@ function taken({ member, role, actor, count }) {
                 title: 'Role Taken',
                 icon: emojis.nickSuccess,
                 color: SUCCESS_COLOR,
-                body: `• ${emojis.nickUser} **Member:** ${userMention(member)}\n` +
+                body: `${DIVIDER_LINE}\n` +
+                      `• ${emojis.nickUser} **Member:** ${userMention(member)}\n` +
                       `   ${emojis.nickRight} **Taken (${total}):** ${roleMentions(role)}`,
-                footer: `-# Updated by ${actorName(actor)}`,
+                footer: `${DIVIDER_LINE}\n-# Updated by ${actorName(actor)}`,
         });
 }
 
@@ -102,7 +105,8 @@ function alreadyHas({ member, role }) {
                 title: 'No Roles Given',
                 icon: emojis.nickError,
                 color: ERROR_COLOR,
-                body: `• ${emojis.nickUser} **Member:** ${userMention(member)}\n` +
+                body: `${DIVIDER_LINE}\n` +
+                      `• ${emojis.nickUser} **Member:** ${userMention(member)}\n` +
                       `   ${emojis.roleInfo} ${roleMentions(role)} — Already has this role.`,
         });
 }
@@ -112,7 +116,8 @@ function doesNotHave({ member, role }) {
                 title: 'No Role Taken',
                 icon: emojis.nickError,
                 color: ERROR_COLOR,
-                body: `• ${emojis.nickUser} **Member:** ${userMention(member)}\n` +
+                body: `${DIVIDER_LINE}\n` +
+                      `• ${emojis.nickUser} **Member:** ${userMention(member)}\n` +
                       `   ${emojis.roleInfo} ${roleMentions(role)} — Doesn't have this role.`,
         });
 }
@@ -122,7 +127,7 @@ function error(title, text) {
                 title,
                 icon: emojis.nickError,
                 color: ERROR_COLOR,
-                body: text,
+                body: `${DIVIDER_LINE}\n${text}`,
         });
 }
 
