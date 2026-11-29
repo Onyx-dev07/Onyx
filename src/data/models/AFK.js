@@ -24,6 +24,7 @@ class AFK extends BaseModel {
                 reason: { type: DataTypes.TEXT, allowNull: false },
                 time: { type: DataTypes.BIGINT, allowNull: false },
                 dm: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false },
+                originalNickname: { type: DataTypes.STRING, allowNull: true, comment: 'Nickname before AFK tag was added' },
             },
             {
                 sequelize,

@@ -163,6 +163,14 @@ const syncDatabase = async () => {
         }
     }
 
+    const afkCols = await qi.describeTable('afk').catch(() => null);
+    if (afkCols && !afkCols.originalNickname) {
+        await qi.addColumn('afk', 'originalNickname', {
+            type: require('sequelize').DataTypes.STRING,
+            allowNull: true,
+        });
+    }
+
     await Promise.all([
         safeAddIndex(qi, 'giveaways',       ['ended', 'endTime'],          { name: 'giveaways_ended_endtime' }),
         safeAddIndex(qi, 'giveaways',       ['guildId'],                   { name: 'giveaways_guild_id' }),

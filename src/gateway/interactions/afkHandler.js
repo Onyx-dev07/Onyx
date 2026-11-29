@@ -4,7 +4,9 @@
 const { MessageFlags } = require('discord.js');
 
 const {
+        applyAfkNickname,
         parseAfkDmCustomId,
+        restoreAfkNickname,
         setAfk,
         successResponse,
         takePendingAfk,
@@ -34,9 +36,17 @@ module.exports = {
                         return true;
                 }
 
+                let originalNickname = null;
                 try {
-                        await setAfk(guildId, userId, reason, dm);
+                        ({ originalNickname } = await applyAfkNickname(interaction.guild, userId, guildId));
                 } catch (error) {
+                        console.warn(`[AFK] Could not update nickname for ${userId}: ${error.message}`);
+                }
+
+                try {
+                        await setAfk(guildId, userId, reason, dm, originalNickname);
+                } catch (error) {
+                        await restoreAfkNickname(interaction.guild, userId, originalNickname).catch(() => {});
                         console.error('[AFK] Failed to save AFK:', error.message);
                         await interaction.reply(ephemeral('Failed to save your AFK status. Please try again.'));
                         return true;

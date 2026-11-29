@@ -16,6 +16,8 @@ const {
 } = require("discord.js");
 const { AFK, NoPrefix, GuildPrefix, Blacklist, AutoReact, GuildConfig } = require('../data/models');
 const emojis = require('../emojis.json');
+const afkCache = require('../lib/afkCache');
+const { restoreAfkNickname, takeNicknameRestore } = require('../lib/afkService');
 const { getMediaChannel, getBypass } = require('../data/mediaDb');
 
 const { isAiChannel } = require('../data/aiChannel');
@@ -36,8 +38,6 @@ const aiChannelCache = new Map();
 const mediaChannelCache = new Map();
 const guildConfigCache = new Map();
 const autoReactCache = new Map();
-const afkMentionCache = new Map();
-const afkAuthorCache = new Map();
 const blacklistUserCache = new Map();
 const blacklistGuildCache = new Map();
 const CACHE_TTL = 30000;
@@ -53,7 +53,7 @@ function setCache(cache, key, val) {
 
 setInterval(() => {
   const now = Date.now();
-  for (const cache of [noPrefixCache, aiChannelCache, mediaChannelCache, guildConfigCache, autoReactCache, afkMentionCache, afkAuthorCache, blacklistUserCache, blacklistGuildCache]) {
+  for (const cache of [noPrefixCache, aiChannelCache, mediaChannelCache, guildConfigCache, autoReactCache, blacklistUserCache, blacklistGuildCache]) {
     for (const [k, v] of cache) {
       if (now - v.ts >= CACHE_TTL) cache.delete(k);
     }
@@ -449,22 +449,35 @@ module.exports = {
       return;
     }
 
-    const afkAuthorKey = `${message.guildId}:${message.author.id}`;
-    let userAFK = getCached(afkAuthorCache, afkAuthorKey);
+    const afkGuildId = message.guildId;
+    const afkUserId = message.author.id;
+    let userAFK = afkCache.getAfkAuthor(afkGuildId, afkUserId);
     if (userAFK === undefined) {
-      const foundAFK = await AFK.findOne({ where: { guildId: message.guildId, userId: message.author.id } });
+      const foundAFK = await AFK.findOne({ where: { guildId: afkGuildId, userId: afkUserId } });
+      const pendingNickname = takeNicknameRestore(afkGuildId, afkUserId);
+
       if (foundAFK) {
         await foundAFK.destroy();
         userAFK = foundAFK;
+        if (userAFK.originalNickname === undefined || userAFK.originalNickname === null) {
+          userAFK.originalNickname = pendingNickname?.originalNickname ?? null;
+        }
+      } else if (pendingNickname) {
+        userAFK = {
+          time: pendingNickname.time,
+          reason: 'No reason',
+          dm: false,
+          originalNickname: pendingNickname.originalNickname,
+        };
       } else {
         userAFK = null;
-        setCache(afkAuthorCache, afkAuthorKey, null);
+        afkCache.setAfkAuthor(afkGuildId, afkUserId, null);
       }
     }
 
     if (userAFK) {
-      afkMentionCache.delete(afkAuthorKey);
-      afkAuthorCache.delete(afkAuthorKey);
+      afkCache.clearAfkCaches(afkGuildId, afkUserId);
+      await restoreAfkNickname(message.guild, afkUserId, userAFK.originalNickname);
 
       const duration = Date.now() - userAFK.time;
       const afkRemovedContainer = new ContainerBuilder().setAccentColor(0x2B2D31)
@@ -493,8 +506,7 @@ module.exports = {
         if (user.bot) continue;
         if (userId === message.author.id) continue;
 
-        const afkCacheKey = `${message.guildId}:${userId}`;
-        let mentionedAFK = getCached(afkMentionCache, afkCacheKey);
+        let mentionedAFK = afkCache.getAfkMention(message.guildId, userId);
         if (mentionedAFK === undefined) {
           mentionedAFK = await AFK.findOne({
             where: {
@@ -502,7 +514,7 @@ module.exports = {
               userId: userId
             }
           });
-          setCache(afkMentionCache, afkCacheKey, mentionedAFK);
+          afkCache.setAfkMention(message.guildId, userId, mentionedAFK);
         }
 
         if (mentionedAFK) {
