@@ -12,11 +12,13 @@ const {
     PermissionFlagsBits
 } = require('discord.js');
 const { AutomodConfig, AutomodWhitelist, ModLog } = require('../../data/models');
+const automodDetectors = require('../../lib/automodDetectors');
 
 const INVITE_REGEX = /(discord\.(gg|io|me|li)|discordapp\.com\/invite|discord\.com\/invite)\/[a-zA-Z0-9]+/i;
 const LINK_REGEX = /(https?:\/\/[^\s]+)/i;
 
 const messageTracker = new Map();
+const similarMessageTracker = new Map();
 
 const automodConfigCache = new Map();
 const whitelistCache = new Map();
@@ -78,6 +80,22 @@ function getMessageCount(guildId, userId, intervalMs) {
     return messages.length;
 }
 
+function trackSimilarMessage(guildId, userId, content) {
+    const normalized = automodDetectors.normalizeSimilarContent(content);
+    if (!normalized) return 0;
+
+    const key = getTrackerKey(guildId, userId);
+    const now = Date.now();
+    const windowMs = 10000;
+    const entries = (similarMessageTracker.get(key) || [])
+        .filter(entry => entry.content === normalized && now - entry.ts < windowMs);
+
+    entries.push({ content: normalized, ts: now });
+    similarMessageTracker.set(key, entries);
+
+    return entries.length;
+}
+
 function cleanupOldMessages() {
     const now = Date.now();
     const maxAge = 7200000;
@@ -88,6 +106,15 @@ function cleanupOldMessages() {
             messageTracker.delete(key);
         } else if (recentTimes.length !== times.length) {
             messageTracker.set(key, recentTimes);
+        }
+    }
+
+    for (const [key, entries] of similarMessageTracker.entries()) {
+        const recentEntries = entries.filter(entry => now - entry.ts < maxAge);
+        if (recentEntries.length === 0) {
+            similarMessageTracker.delete(key);
+        } else if (recentEntries.length !== entries.length) {
+            similarMessageTracker.set(key, recentEntries);
         }
     }
 
@@ -300,6 +327,15 @@ module.exports = {
                 }
             }
 
+            if (config.antiNSFWLink) {
+                if (!await checkWhitelist(message, 'antiNSFWLink')) {
+                    if (automodDetectors.containsNSFWLink(content)) {
+                        await executePunishment(message, config, 'NSFW link', 'antiNSFWLink');
+                        return;
+                    }
+                }
+            }
+
             if (config.antiLink) {
                 if (!await checkWhitelist(message, 'antiLink')) {
                     if (containsLink(content)) {
@@ -346,6 +382,74 @@ module.exports = {
                             await executePunishment(message, config, `Excessive caps (${Math.round(capsPercent)}%)`, 'antiCaps');
                             return;
                         }
+                    }
+                }
+            }
+
+            if (config.antiEmojiSpam) {
+                if (!await checkWhitelist(message, 'antiEmojiSpam')) {
+                    const emojiCount = automodDetectors.countEmojis(content);
+                    if (emojiCount >= automodDetectors.LIMITS.emoji) {
+                        await executePunishment(message, config, `Emoji spam (${emojiCount} emojis)`, 'antiEmojiSpam');
+                        return;
+                    }
+                }
+            }
+
+            if (config.antiAttachmentSpam) {
+                if (!await checkWhitelist(message, 'antiAttachmentSpam')) {
+                    const attachmentCount = automodDetectors.countAttachments(message.attachments);
+                    if (attachmentCount >= automodDetectors.LIMITS.attachments) {
+                        await executePunishment(message, config, `Attachment spam (${attachmentCount} attachments)`, 'antiAttachmentSpam');
+                        return;
+                    }
+                }
+            }
+
+            if (config.antiZalgoSpam) {
+                if (!await checkWhitelist(message, 'antiZalgoSpam')) {
+                    const zalgoCount = automodDetectors.countZalgoCharacters(content);
+                    if (zalgoCount >= automodDetectors.LIMITS.zalgo) {
+                        await executePunishment(message, config, `Zalgo text (${zalgoCount} marks)`, 'antiZalgoSpam');
+                        return;
+                    }
+                }
+            }
+
+            if (config.similarMessageSpam) {
+                if (!await checkWhitelist(message, 'similarMessageSpam')) {
+                    const repeatCount = trackSimilarMessage(message.guild.id, message.author.id, content);
+                    if (repeatCount >= automodDetectors.LIMITS.similarMessages) {
+                        await executePunishment(message, config, `Similar message spam (${repeatCount} repeats)`, 'similarMessageSpam');
+                        return;
+                    }
+                }
+            }
+
+            if (config.characterLimitSpam) {
+                if (!await checkWhitelist(message, 'characterLimitSpam')) {
+                    if (automodDetectors.exceedsCharacterLimit(content)) {
+                        await executePunishment(message, config, `Character limit exceeded (${content.length} characters)`, 'characterLimitSpam');
+                        return;
+                    }
+                }
+            }
+
+            if (config.newLineSpam) {
+                if (!await checkWhitelist(message, 'newLineSpam')) {
+                    const lineCount = automodDetectors.countNewLines(content);
+                    if (lineCount >= automodDetectors.LIMITS.newLines) {
+                        await executePunishment(message, config, `New line spam (${lineCount} lines)`, 'newLineSpam');
+                        return;
+                    }
+                }
+            }
+
+            if (config.imageModeration) {
+                if (!await checkWhitelist(message, 'imageModeration')) {
+                    if (automodDetectors.hasNSFWImage(message.attachments)) {
+                        await executePunishment(message, config, 'Blocked image (NSFW attachment name)', 'imageModeration');
+                        return;
                     }
                 }
             }

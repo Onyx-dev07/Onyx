@@ -10,11 +10,20 @@ class AutomodWhitelist extends BaseModel {
 
     static MODULES = {
         antiSpam: 'Anti-Spam',
+        antiCaps: 'Anti Caps',
         antiLink: 'Anti-Link',
-        antiInvite: 'Anti-Invite',
-        antiBadWords: 'Anti-Bad Words',
+        antiInvite: 'Anti-Invites',
         antiMassMention: 'Anti-Mass Mention',
-        antiCaps: 'Anti-Caps'
+        antiEmojiSpam: 'Anti Emoji Spam',
+        antiNSFWLink: 'Anti NSFW Link',
+        antiAttachmentSpam: 'Anti Attachment Spam',
+        antiZalgoSpam: 'Anti Zalgo Spam',
+        similarMessageSpam: 'Similar Message Spam',
+        characterLimitSpam: 'Character Limit Spam',
+        newLineSpam: 'New Line Spam',
+        antiBadWords: 'Anti-Bad Words',
+        imageModeration: 'Image Moderation',
+        antiPing: 'Anti-Ping'
     };
 
     static init(sequelize) {

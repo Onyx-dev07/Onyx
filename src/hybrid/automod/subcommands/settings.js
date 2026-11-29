@@ -14,6 +14,7 @@ const {
     ButtonStyle
 } = require('discord.js');
 const { AutomodConfig, AutomodWhitelist } = require('../../../data/models');
+const { AUTOMOD_MODULES } = require('../../../lib/automodSetupCard');
 const emojis = require('../../../emojis.json');
 
 module.exports = {
@@ -56,14 +57,9 @@ module.exports = {
 
         const whitelistCount = await AutomodWhitelist.count({ where: { guildId: guild.id } });
 
-        const moduleNames = {
-            antiSpam: 'Anti-Spam',
-            antiLink: 'Anti-Link',
-            antiInvite: 'Anti-Invite',
-            antiBadWords: 'Anti-Bad Words',
-            antiMassMention: 'Anti-Mass Mention',
-            antiCaps: 'Anti-Caps'
-        };
+        const moduleNames = Object.fromEntries(
+            AUTOMOD_MODULES.map(({ key, name }) => [key, name])
+        );
 
         const disabledModules = [];
         for (const [key, name] of Object.entries(moduleNames)) {

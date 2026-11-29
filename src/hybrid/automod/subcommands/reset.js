@@ -14,6 +14,7 @@ const {
     ButtonStyle
 } = require('discord.js');
 const { AutomodConfig, AutomodWhitelist } = require('../../../data/models');
+const { moduleUpdateData } = require('../../../lib/automodSetupCard');
 
 module.exports = {
     name: 'reset',
@@ -50,13 +51,7 @@ module.exports = {
         await config.update({
             enabled: false,
             logChannelId: null,
-            antiSpam: false,
-            antiLink: false,
-            antiInvite: false,
-            antiBadWords: false,
-            antiMassMention: false,
-            antiCaps: false,
-            antiPing: false,
+            ...moduleUpdateData([]),
             antiSpamPunishment: 'delete',
             antiLinkPunishment: 'delete',
             antiInvitePunishment: 'delete',
