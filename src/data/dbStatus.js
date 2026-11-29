@@ -4,8 +4,14 @@
 const config = require('../config');
 
 let disabled = false;
+let unavailable = false;
 let warningLogged = false;
-const fallbackHandlers = [];
+let retryTimer = null;
+let retryDelayMs = 15000;
+const availabilityHandlers = [];
+
+const BASE_RETRY_MS = 15000;
+const MAX_RETRY_MS = 60000;
 
 function configuredUrl() {
     return process.env.DATABASE_URL || config.DATABASE_URL || '';
@@ -37,32 +43,116 @@ function isConnectionError(error) {
 }
 
 function isDatabaseAvailable() {
-    return hasConfiguredDatabase() && !disabled;
+    return hasConfiguredDatabase() && !disabled && !unavailable;
 }
 
-function onUnavailable(handler) {
-    if (typeof handler !== 'function') return;
-    fallbackHandlers.push(handler);
-    if (!isDatabaseAvailable()) {
-        try { handler(); } catch (_) {}
+function notifyAvailability(available) {
+    for (const handler of availabilityHandlers) {
+        try { handler(available); } catch (_) {}
     }
+}
+
+async function probeDatabase() {
+    const url = configuredUrl();
+    if (!hasConfiguredDatabase() || disabled) return false;
+
+    try {
+        const { Client } = require('pg');
+        const client = new Client({
+            connectionString: url,
+            ssl: sslOptions(url),
+            connectionTimeoutMillis: 7000,
+        });
+        await client.connect();
+        await client.end();
+        return true;
+    } catch (_) {
+        return false;
+    }
+}
+
+function markAvailable(source = 'retry') {
+    if (disabled || !unavailable) return false;
+
+    unavailable = false;
+    retryDelayMs = BASE_RETRY_MS;
+    warningLogged = false;
+    if (retryTimer) {
+        clearTimeout(retryTimer);
+        retryTimer = null;
+    }
+    console.log(`[database] ${source} succeeded — database-backed features re-enabled`);
+    notifyAvailability(true);
+    return true;
+}
+
+function scheduleRetry() {
+    if (retryTimer || disabled || !unavailable) return;
+
+    retryTimer = setTimeout(async () => {
+        retryTimer = null;
+        if (disabled || !unavailable) return;
+        const restored = await retryNow();
+        if (!restored) {
+            retryDelayMs = Math.min(retryDelayMs * 2, MAX_RETRY_MS);
+            scheduleRetry();
+        }
+    }, retryDelayMs);
+
+    if (typeof retryTimer.unref === 'function') retryTimer.unref();
+}
+
+async function retryNow() {
+    if (!unavailable) return isDatabaseAvailable();
+    const restored = await probeDatabase();
+    return restored ? markAvailable('reconnect') : false;
+}
+
+function connectionFailed(error, source = 'database') {
+    if (!hasConfiguredDatabase() || disabled || unavailable) return false;
+
+    unavailable = true;
+    if (!warningLogged) {
+        warningLogged = true;
+        const detail = error?.message ? `: ${error.message}` : '';
+        console.error(`[database] ${source} unavailable — retrying automatically${detail}`);
+    }
+    notifyAvailability(false);
+    scheduleRetry();
+    return false;
 }
 
 function disableDatabase(error, source = 'database') {
     if (disabled) return false;
-    disabled = true;
 
+    disabled = true;
+    unavailable = false;
+    if (retryTimer) {
+        clearTimeout(retryTimer);
+        retryTimer = null;
+    }
     if (!warningLogged) {
         warningLogged = true;
         const detail = error?.message ? `: ${error.message}` : '';
         console.error(`[database] ${source} unavailable — database-backed features are disabled until restart${detail}`);
     }
-
-    for (const handler of fallbackHandlers) {
-        try { handler(); } catch (_) {}
-    }
-
+    notifyAvailability(false);
     return false;
+}
+
+function onAvailabilityChange(handler) {
+    if (typeof handler !== 'function') return;
+    availabilityHandlers.push(handler);
+    try { handler(isDatabaseAvailable()); } catch (_) {}
+}
+
+function onUnavailable(handler) {
+    if (typeof handler !== 'function') return;
+    onAvailabilityChange((available) => {
+        if (!available) {
+            try { handler(); } catch (_) {}
+        }
+    });
 }
 
 module.exports = {
@@ -72,6 +162,9 @@ module.exports = {
     sslOptions,
     isConnectionError,
     isDatabaseAvailable,
+    onAvailabilityChange,
     onUnavailable,
+    connectionFailed,
+    retryNow,
     disableDatabase,
 };

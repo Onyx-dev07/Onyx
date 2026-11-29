@@ -119,69 +119,84 @@ const syncDatabase = async () => {
         await sequelize.sync();
     } catch (error) {
         const message = error?.message || '';
-        if (!/already exists|duplicate key|42P07|42710/i.test(message)) throw error;
+        if (/already exists|duplicate key|42P07|42710/i.test(message)) {
+            // Schema already exists; continue with the compatibility checks below.
+        } else if (dbStatus.isConnectionError(error)) {
+            dbStatus.connectionFailed(error, 'database sync');
+            return false;
+        } else {
+            throw error;
+        }
     }
 
     const qi = sequelize.getQueryInterface();
 
-    const ticketConfigCols = await qi.describeTable('ticket_config').catch(() => null);
-    if (ticketConfigCols && !ticketConfigCols.additionalRoleIds) {
-        await qi.addColumn('ticket_config', 'additionalRoleIds', {
-            type: require('sequelize').DataTypes.TEXT,
-            allowNull: true,
-            defaultValue: '[]'
-        });
-    }
-    if (ticketConfigCols && !ticketConfigCols.panelMessageId) {
-        await qi.addColumn('ticket_config', 'panelMessageId', {
-            type: require('sequelize').DataTypes.STRING,
-            allowNull: true
-        });
-    }
+    try {
+        const ticketConfigCols = await qi.describeTable('ticket_config').catch(() => null);
+        if (ticketConfigCols && !ticketConfigCols.additionalRoleIds) {
+            await qi.addColumn('ticket_config', 'additionalRoleIds', {
+                type: require('sequelize').DataTypes.TEXT,
+                allowNull: true,
+                defaultValue: '[]'
+            });
+        }
+        if (ticketConfigCols && !ticketConfigCols.panelMessageId) {
+            await qi.addColumn('ticket_config', 'panelMessageId', {
+                type: require('sequelize').DataTypes.STRING,
+                allowNull: true
+            });
+        }
 
-    const automodCols = await qi.describeTable('automod_config').catch(() => null);
-    if (automodCols) {
-        const newAutomodModules = [
-            'antiEmojiSpam',
-            'antiNSFWLink',
-            'antiAttachmentSpam',
-            'antiZalgoSpam',
-            'similarMessageSpam',
-            'characterLimitSpam',
-            'newLineSpam',
-            'imageModeration',
-        ];
+        const automodCols = await qi.describeTable('automod_config').catch(() => null);
+        if (automodCols) {
+            const newAutomodModules = [
+                'antiEmojiSpam',
+                'antiNSFWLink',
+                'antiAttachmentSpam',
+                'antiZalgoSpam',
+                'similarMessageSpam',
+                'characterLimitSpam',
+                'newLineSpam',
+                'imageModeration',
+            ];
 
-        for (const column of newAutomodModules) {
-            if (!automodCols[column]) {
-                await qi.addColumn('automod_config', column, {
-                    type: require('sequelize').DataTypes.BOOLEAN,
-                    allowNull: false,
-                    defaultValue: false,
-                });
+            for (const column of newAutomodModules) {
+                if (!automodCols[column]) {
+                    await qi.addColumn('automod_config', column, {
+                        type: require('sequelize').DataTypes.BOOLEAN,
+                        allowNull: false,
+                        defaultValue: false,
+                    });
+                }
             }
         }
+
+        const afkCols = await qi.describeTable('afk').catch(() => null);
+        if (afkCols && !afkCols.originalNickname) {
+            await qi.addColumn('afk', 'originalNickname', {
+                type: require('sequelize').DataTypes.STRING,
+                allowNull: true,
+            });
+        }
+
+        await Promise.all([
+            safeAddIndex(qi, 'giveaways',       ['ended', 'endTime'],          { name: 'giveaways_ended_endtime' }),
+            safeAddIndex(qi, 'giveaways',       ['guildId'],                   { name: 'giveaways_guild_id' }),
+            safeAddIndex(qi, 'giveaway_entries',['giveawayId'],                { name: 'giveaway_entries_giveaway_id' }),
+            safeAddIndex(qi, 'giveaway_entries',['giveawayId', 'userId'],      { name: 'giveaway_entries_giveaway_user', unique: true }),
+            safeAddIndex(qi, 'auto_react',      ['guildId'],                   { name: 'auto_react_guild_id' }),
+            safeAddIndex(qi, 'ticket_categories',['guildId'],                  { name: 'ticket_categories_guild_id' }),
+            safeAddIndex(qi, 'ticket_categories',['guildId', 'categoryName'],  { name: 'ticket_categories_guild_category' }),
+        ]);
+
+        return true;
+    } catch (error) {
+        if (dbStatus.isConnectionError(error)) {
+            dbStatus.connectionFailed(error, 'database migration');
+            return false;
+        }
+        throw error;
     }
-
-    const afkCols = await qi.describeTable('afk').catch(() => null);
-    if (afkCols && !afkCols.originalNickname) {
-        await qi.addColumn('afk', 'originalNickname', {
-            type: require('sequelize').DataTypes.STRING,
-            allowNull: true,
-        });
-    }
-
-    await Promise.all([
-        safeAddIndex(qi, 'giveaways',       ['ended', 'endTime'],          { name: 'giveaways_ended_endtime' }),
-        safeAddIndex(qi, 'giveaways',       ['guildId'],                   { name: 'giveaways_guild_id' }),
-        safeAddIndex(qi, 'giveaway_entries',['giveawayId'],                { name: 'giveaway_entries_giveaway_id' }),
-        safeAddIndex(qi, 'giveaway_entries',['giveawayId', 'userId'],      { name: 'giveaway_entries_giveaway_user', unique: true }),
-        safeAddIndex(qi, 'auto_react',      ['guildId'],                   { name: 'auto_react_guild_id' }),
-        safeAddIndex(qi, 'ticket_categories',['guildId'],                  { name: 'ticket_categories_guild_id' }),
-        safeAddIndex(qi, 'ticket_categories',['guildId', 'categoryName'],  { name: 'ticket_categories_guild_category' }),
-    ]);
-
-    return true;
 };
 
 const dbReady = Promise.race([
@@ -194,6 +209,17 @@ const dbReady = Promise.race([
 });
 
 let fallbacksApplied = false;
+const originalMethods = new Map();
+
+function rememberMethod(target, name) {
+    if (!target || typeof target[name] !== 'function') return;
+    let saved = originalMethods.get(target);
+    if (!saved) {
+        saved = new Map();
+        originalMethods.set(target, saved);
+    }
+    if (!saved.has(name)) saved.set(name, target[name]);
+}
 
 function fakeInstance(values = {}) {
     const instance = {
@@ -221,44 +247,49 @@ function applyDatabaseFallbacks() {
     for (const model of Object.values(models)) {
         if (typeof model !== 'function' || !model.prototype) continue;
 
-        if (typeof model.findAll === 'function') model.findAll = async () => [];
-        if (typeof model.findOne === 'function') model.findOne = async () => null;
-        if (typeof model.findByPk === 'function') model.findByPk = async () => null;
-        if (typeof model.count === 'function') model.count = async () => 0;
-        if (typeof model.sum === 'function') model.sum = async () => 0;
-        if (typeof model.max === 'function') model.max = async () => null;
-        if (typeof model.min === 'function') model.min = async () => null;
-        if (typeof model.create === 'function') {
-            model.create = async (values = {}) => fakeInstance(values);
+        for (const name of ['findAll', 'findOne', 'findByPk', 'count', 'sum', 'max', 'min', 'create', 'upsert', 'findOrCreate', 'update', 'destroy']) {
+            rememberMethod(model, name);
         }
-        if (typeof model.upsert === 'function') {
-            model.upsert = async (values = {}) => [fakeInstance(values), false];
+        for (const name of ['save', 'reload', 'increment', 'decrement']) {
+            rememberMethod(model.prototype, name);
         }
-        if (typeof model.findOrCreate === 'function') {
-            model.findOrCreate = async (options = {}) => [
-                fakeInstance(options.defaults || options.where || {}),
-                true,
-            ];
-        }
-        if (typeof model.update === 'function') model.update = async () => [0];
-        if (typeof model.destroy === 'function') model.destroy = async () => 0;
 
-        if (typeof model.prototype.save === 'function') {
-            model.prototype.save = async function () { return this; };
-        }
-        if (typeof model.prototype.reload === 'function') {
-            model.prototype.reload = async function () { return this; };
-        }
-        if (typeof model.prototype.increment === 'function') {
-            model.prototype.increment = async function () { return this; };
-        }
-        if (typeof model.prototype.decrement === 'function') {
-            model.prototype.decrement = async function () { return this; };
-        }
+        model.findAll = async () => [];
+        model.findOne = async () => null;
+        model.findByPk = async () => null;
+        model.count = async () => 0;
+        model.sum = async () => 0;
+        model.max = async () => null;
+        model.min = async () => null;
+        model.create = async (values = {}) => fakeInstance(values);
+        model.upsert = async (values = {}) => [fakeInstance(values), false];
+        model.findOrCreate = async (options = {}) => [
+            fakeInstance(options.defaults || options.where || {}),
+            true,
+        ];
+        model.update = async () => [0];
+        model.destroy = async () => 0;
+
+        model.prototype.save = async function () { return this; };
+        model.prototype.reload = async function () { return this; };
+        model.prototype.increment = async function () { return this; };
+        model.prototype.decrement = async function () { return this; };
     }
 }
 
-dbStatus.onUnavailable(applyDatabaseFallbacks);
+function restoreDatabaseMethods() {
+    if (!fallbacksApplied) return;
+    fallbacksApplied = false;
+
+    for (const [target, methods] of originalMethods) {
+        for (const [name, fn] of methods) target[name] = fn;
+    }
+}
+
+dbStatus.onAvailabilityChange((available) => {
+    if (available) restoreDatabaseMethods();
+    else applyDatabaseFallbacks();
+});
 
 models.dbReady = dbReady;
 

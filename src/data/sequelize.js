@@ -21,6 +21,7 @@ const sequelize = new Sequelize(DATABASE_URL, {
     },
     dialectOptions: {
         connectTimeout: 15000,
+        connectionTimeoutMillis: 15000,
         ssl: dbStatus.sslOptions(DATABASE_URL),
     },
     retry: {
@@ -50,7 +51,7 @@ sequelize.query = async function safeQuery(sql, options = {}) {
         return await originalQuery(sql, options);
     } catch (error) {
         if (dbStatus.isConnectionError(error)) {
-            dbStatus.disableDatabase(error, 'Sequelize');
+            dbStatus.connectionFailed(error, 'Sequelize');
             return [];
         }
         throw error;
