@@ -41,6 +41,7 @@ const autoReactCache = new Map();
 const blacklistUserCache = new Map();
 const blacklistGuildCache = new Map();
 const CACHE_TTL = 30000;
+const AFK_NOTICE_DELETE_MS = 5 * 60 * 1000;
 
 function getCached(cache, key) {
   const entry = cache.get(key);
@@ -495,7 +496,7 @@ module.exports = {
       }).then(msg => {
         setTimeout(() => msg.delete().catch(err => {
           console.warn('[MESSAGE_CREATE] Failed to delete AFK notification:', err.message);
-        }), 5000);
+        }), AFK_NOTICE_DELETE_MS);
       }).catch(err => {
         console.error('[MESSAGE_CREATE] Failed to send AFK notification:', err.message);
       });
