@@ -11,12 +11,13 @@ const {
 
 const emojis = require('../emojis.json');
 
-const FOOTER = '-# Role management • Onyx';
+const SUCCESS_COLOR = 0x2ECC71;
+const ERROR_COLOR = 0xE74C3C;
 
-function divider(dividerLine = true) {
+function divider() {
         return new SeparatorBuilder()
                 .setSpacing(SeparatorSpacingSize.Small)
-                .setDivider(dividerLine);
+                .setDivider(true);
 }
 
 function userMention(value, fallback = 'Unknown') {
@@ -24,8 +25,18 @@ function userMention(value, fallback = 'Unknown') {
         return id ? `<@${id}>` : fallback;
 }
 
+function roleMentions(role, fallback = 'Unknown') {
+        const roles = Array.isArray(role) ? role : [role];
+        const mentions = roles.map((entry) => roleMention(entry, fallback));
+        return mentions.length ? mentions.join(' ') : fallback;
+}
+
 function roleMention(role, fallback = 'Unknown') {
         return role?.id ? `<@&${role.id}>` : fallback;
+}
+
+function actorName(actor) {
+        return actor?.username || actor?.tag || userMention(actor);
 }
 
 function withFlags(payload, ephemeral) {
@@ -33,19 +44,21 @@ function withFlags(payload, ephemeral) {
         return { ...payload, flags: payload.flags | MessageFlags.Ephemeral };
 }
 
-function card(title, icon, lines) {
-        const container = new ContainerBuilder().setAccentColor(0x2B2D31)
+function card({ title, icon, body, footer, color }) {
+        const container = new ContainerBuilder().setAccentColor(color)
                 .addTextDisplayComponents(
                         new TextDisplayBuilder().setContent(`### ${icon} ${title}`)
                 )
                 .addSeparatorComponents(divider())
                 .addTextDisplayComponents(
-                        new TextDisplayBuilder().setContent(lines.join('\n'))
-                )
-                .addSeparatorComponents(divider(false))
-                .addTextDisplayComponents(
-                        new TextDisplayBuilder().setContent(FOOTER)
+                        new TextDisplayBuilder().setContent(body)
                 );
+
+        if (footer) {
+                container.addTextDisplayComponents(
+                        new TextDisplayBuilder().setContent(footer)
+                );
+        }
 
         return {
                 components: [container],
@@ -54,38 +67,63 @@ function card(title, icon, lines) {
         };
 }
 
-function given({ member, role, actor, count = 1 }) {
-        return card('Roles Given', emojis.nickSuccess, [
-                `${emojis.nickUser} **Member:** ${userMention(member)}`,
-                `${emojis.nickRight} **Given (${count}):** ${roleMention(role)}`,
-                `${emojis.roleInfo} **Updated by:** ${userMention(actor)}`,
-        ]);
+function given({ member, role, actor, count }) {
+        const total = Number.isFinite(Number(count)) && Number(count) > 0
+                ? Number(count)
+                : (Array.isArray(role) ? role.length : 1);
+
+        return card({
+                title: 'Roles Given',
+                icon: emojis.nickSuccess,
+                color: SUCCESS_COLOR,
+                body: `• ${emojis.nickUser} **Member:** ${userMention(member)}\n` +
+                      `   ${emojis.nickRight} **Given (${total}):** ${roleMentions(role)}`,
+                footer: `-# Updated by ${actorName(actor)}`,
+        });
 }
 
-function taken({ member, role, actor, count = 1 }) {
-        return card('Roles Taken', emojis.nickSuccess, [
-                `${emojis.nickUser} **Member:** ${userMention(member)}`,
-                `${emojis.nickRight} **Taken (${count}):** ${roleMention(role)}`,
-                `${emojis.roleInfo} **Updated by:** ${userMention(actor)}`,
-        ]);
+function taken({ member, role, actor, count }) {
+        const total = Number.isFinite(Number(count)) && Number(count) > 0
+                ? Number(count)
+                : (Array.isArray(role) ? role.length : 1);
+
+        return card({
+                title: 'Role Taken',
+                icon: emojis.nickSuccess,
+                color: SUCCESS_COLOR,
+                body: `• ${emojis.nickUser} **Member:** ${userMention(member)}\n` +
+                      `   ${emojis.nickRight} **Taken (${total}):** ${roleMentions(role)}`,
+                footer: `-# Updated by ${actorName(actor)}`,
+        });
 }
 
 function alreadyHas({ member, role }) {
-        return card('No Roles Given', emojis.nickError, [
-                `${emojis.nickUser} **Member:** ${userMention(member)}`,
-                `${emojis.roleInfo} **Role:** ${roleMention(role)} — Already has this role.`,
-        ]);
+        return card({
+                title: 'No Roles Given',
+                icon: emojis.nickError,
+                color: ERROR_COLOR,
+                body: `• ${emojis.nickUser} **Member:** ${userMention(member)}\n` +
+                      `   ${emojis.roleInfo} ${roleMentions(role)} — Already has this role.`,
+        });
 }
 
 function doesNotHave({ member, role }) {
-        return card('No Roles Taken', emojis.nickError, [
-                `${emojis.nickUser} **Member:** ${userMention(member)}`,
-                `${emojis.roleInfo} **Role:** ${roleMention(role)} — Doesn't have this role.`,
-        ]);
+        return card({
+                title: 'No Role Taken',
+                icon: emojis.nickError,
+                color: ERROR_COLOR,
+                body: `• ${emojis.nickUser} **Member:** ${userMention(member)}\n` +
+                      `   ${emojis.roleInfo} ${roleMentions(role)} — Doesn't have this role.`,
+        });
 }
 
 function error(title, text) {
-        return card(title, emojis.nickError, [text]);
+        return card({
+                title,
+                icon: emojis.nickError,
+                color: ERROR_COLOR,
+                body: text,
+        });
 }
 
 module.exports = {
