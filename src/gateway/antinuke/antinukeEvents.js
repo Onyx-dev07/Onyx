@@ -17,6 +17,9 @@ const { AntinukeConfig, AntinukeWhitelist } = require('../../data/models');
 const actionTracker = new Map();
 const pendingPunishments = new Set();
 
+// These are single, high-impact changes. One occurrence is enough to act.
+const IMMEDIATE_ACTIONS = new Set(['guild_update', 'channel_edit', 'role_update']);
+
 const antinukeConfigCache = new Map();
 const whitelistCache = new Map();
 const ANTINUKE_CACHE_TTL = 120000;
@@ -215,8 +218,9 @@ async function handleAntiAction(guild, executor, action, config) {
 
     trackAction(guild.id, executor.id, action);
     const count = getActionCount(guild.id, executor.id, action, config.timeframe * 1000);
+    const requiredCount = IMMEDIATE_ACTIONS.has(action) ? 1 : config.threshold;
 
-    if (count >= config.threshold) {
+    if (count >= requiredCount) {
         const punishKey = `${guild.id}:${executor.id}`;
         if (pendingPunishments.has(punishKey)) return;
         pendingPunishments.add(punishKey);

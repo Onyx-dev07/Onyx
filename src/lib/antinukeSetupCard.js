@@ -19,6 +19,21 @@ const emojis = require('../emojis.json');
 const ACCENT_COLOR = 0x2B2D31;
 const RESPONSE_FLAGS = MessageFlags.IsComponentsV2;
 
+const ANTINUKE_MODULES = [
+        { key: 'antiBan', name: 'Anti-Ban', description: 'Prevent mass banning of members' },
+        { key: 'antiKick', name: 'Anti-Kick', description: 'Prevent mass kicking of members' },
+        { key: 'antiChannelCreate', name: 'Anti-Channel Create', description: 'Prevent mass channel creation' },
+        { key: 'antiChannelDelete', name: 'Anti-Channel Delete', description: 'Prevent mass channel deletion' },
+        { key: 'antiChannelEdit', name: 'Anti-Channel Edit', description: 'Block unauthorized channel edits, including renames' },
+        { key: 'antiRoleCreate', name: 'Anti-Role Create', description: 'Prevent mass role creation' },
+        { key: 'antiRoleDelete', name: 'Anti-Role Delete', description: 'Prevent mass role deletion' },
+        { key: 'antiRoleUpdate', name: 'Anti-Role Update', description: 'Block dangerous permission grants instantly' },
+        { key: 'antiWebhook', name: 'Anti-Webhook', description: 'Prevent unauthorized webhook creation' },
+        { key: 'antiBot', name: 'Anti-Bot', description: 'Prevent unauthorized bot additions' },
+        { key: 'antiEmoji', name: 'Anti-Emoji', description: 'Prevent emoji creation/deletion/modification' },
+        { key: 'antiGuildUpdate', name: 'Anti-Guild Update', description: 'Block unauthorized server edits, including name changes' },
+];
+
 function divider() {
         return new SeparatorBuilder()
                 .setSpacing(SeparatorSpacingSize.Small)
@@ -87,6 +102,14 @@ function setupCard({ config, extraowners = [] }) {
 }
 
 function manualSetupCard(config) {
+        const options = ANTINUKE_MODULES.map(({ key, name, description }) =>
+                new StringSelectMenuOptionBuilder()
+                        .setLabel(name)
+                        .setDescription(description)
+                        .setValue(key)
+                        .setDefault(Boolean(config?.[key]))
+        );
+
         const container = new ContainerBuilder().setAccentColor(ACCENT_COLOR)
                 .addTextDisplayComponents(
                         new TextDisplayBuilder().setContent('# Antinuke Setup\n**Step 1 of 3** - Select Modules')
@@ -101,66 +124,10 @@ function manualSetupCard(config) {
                                         .setCustomId('antinuke_setup_modules')
                                         .setPlaceholder('Select modules to enable')
                                         .setMinValues(0)
-                                        .setMaxValues(11)
-                                        .addOptions(
-                                                new StringSelectMenuOptionBuilder()
-                                                        .setLabel('Anti-Ban')
-                                                        .setDescription('Prevent mass banning of members')
-                                                        .setValue('antiBan')
-                                                        .setDefault(config.antiBan),
-                                                new StringSelectMenuOptionBuilder()
-                                                        .setLabel('Anti-Kick')
-                                                        .setDescription('Prevent mass kicking of members')
-                                                        .setValue('antiKick')
-                                                        .setDefault(config.antiKick),
-                                                new StringSelectMenuOptionBuilder()
-                                                        .setLabel('Anti-Channel Create')
-                                                        .setDescription('Prevent mass channel creation')
-                                                        .setValue('antiChannelCreate')
-                                                        .setDefault(config.antiChannelCreate),
-                                                new StringSelectMenuOptionBuilder()
-                                                        .setLabel('Anti-Channel Delete')
-                                                        .setDescription('Prevent mass channel deletion')
-                                                        .setValue('antiChannelDelete')
-                                                        .setDefault(config.antiChannelDelete),
-                                                new StringSelectMenuOptionBuilder()
-                                                        .setLabel('Anti-Channel Edit')
-                                                        .setDescription('Prevent mass channel modifications')
-                                                        .setValue('antiChannelEdit')
-                                                        .setDefault(config.antiChannelEdit),
-                                                new StringSelectMenuOptionBuilder()
-                                                        .setLabel('Anti-Role Create')
-                                                        .setDescription('Prevent mass role creation')
-                                                        .setValue('antiRoleCreate')
-                                                        .setDefault(config.antiRoleCreate),
-                                                new StringSelectMenuOptionBuilder()
-                                                        .setLabel('Anti-Role Delete')
-                                                        .setDescription('Prevent mass role deletion')
-                                                        .setValue('antiRoleDelete')
-                                                        .setDefault(config.antiRoleDelete),
-                                                new StringSelectMenuOptionBuilder()
-                                                        .setLabel('Anti-Role Update')
-                                                        .setDescription('Prevent dangerous permission grants')
-                                                        .setValue('antiRoleUpdate')
-                                                        .setDefault(config.antiRoleUpdate),
-                                                new StringSelectMenuOptionBuilder()
-                                                        .setLabel('Anti-Webhook')
-                                                        .setDescription('Prevent unauthorized webhook creation')
-                                                        .setValue('antiWebhook')
-                                                        .setDefault(config.antiWebhook),
-                                                new StringSelectMenuOptionBuilder()
-                                                        .setLabel('Anti-Bot')
-                                                        .setDescription('Prevent unauthorized bot additions')
-                                                        .setValue('antiBot')
-                                                        .setDefault(config.antiBot),
-                                                new StringSelectMenuOptionBuilder()
-                                                        .setLabel('Anti-Emoji')
-                                                        .setDescription('Prevent emoji creation/deletion/modification')
-                                                        .setValue('antiEmoji')
-                                                        .setDefault(config.antiEmoji)
-                                        )
-                                )
+                                        .setMaxValues(ANTINUKE_MODULES.length)
+                                        .addOptions(options)
                         )
+                )
                 .addActionRowComponents(
                         new ActionRowBuilder().addComponents(
                                 new ButtonBuilder()
@@ -191,6 +158,7 @@ function closedCard() {
 }
 
 module.exports = {
+        ANTINUKE_MODULES,
         setupCard,
         manualSetupCard,
         closedCard,

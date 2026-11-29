@@ -19,7 +19,7 @@ const {
   UserSelectMenuBuilder
 } = require('discord.js');
 const { AntinukeConfig, AntinukeWhitelist } = require('../../data/models');
-const { setupCard, manualSetupCard, closedCard } = require('../../lib/antinukeSetupCard');
+const { ANTINUKE_MODULES, setupCard, manualSetupCard, closedCard } = require('../../lib/antinukeSetupCard');
 const emojis = require('../../emojis.json');
 
 async function handle(interaction) {
@@ -36,7 +36,7 @@ async function handle(interaction) {
       }
 
       const selectedModules = interaction.values;
-      const allModules = ['antiBan', 'antiKick', 'antiChannelCreate', 'antiChannelDelete', 'antiChannelEdit', 'antiRoleCreate', 'antiRoleDelete', 'antiRoleUpdate', 'antiWebhook', 'antiBot', 'antiEmoji'];
+      const allModules = ANTINUKE_MODULES.map(({ key }) => key);
 
       const updateData = {};
       for (const mod of allModules) {
@@ -393,7 +393,14 @@ async function handle(interaction) {
         where: { guildId: guild.id },
         defaults: { guildId: guild.id }
       });
-      await config.update({ enabled: !config.enabled });
+      const shouldEnable = !config.enabled;
+      const updateData = { enabled: shouldEnable };
+
+      if (shouldEnable) {
+        for (const { key } of ANTINUKE_MODULES) updateData[key] = true;
+      }
+
+      await config.update(updateData);
 
       const extraowners = await AntinukeWhitelist.findAll({ where: { guildId: guild.id } });
       return interaction.update(setupCard({ config, extraowners }));

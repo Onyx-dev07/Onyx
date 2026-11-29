@@ -13,12 +13,16 @@ class AntinukeWhitelist extends BaseModel {
         kick: 'Anti Kick',
         channel_create: 'Anti Channel Create',
         channel_delete: 'Anti Channel Delete',
+        channel_edit: 'Anti Channel Edit',
         role_create: 'Anti Role Create',
         role_delete: 'Anti Role Delete',
         role_update: 'Anti Role Update',
         webhook_create: 'Anti Webhook',
         bot_add: 'Anti Bot',
-        guild_update: 'Anti Guild Update'
+        guild_update: 'Anti Guild Update',
+        emoji_create: 'Anti Emoji Create',
+        emoji_delete: 'Anti Emoji Delete',
+        emoji_update: 'Anti Emoji Update'
     };
 
     static init(sequelize) {

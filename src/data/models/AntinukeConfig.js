@@ -26,9 +26,9 @@ class AntinukeConfig extends BaseModel {
                 antiRoleUpdate: { type: DataTypes.BOOLEAN, defaultValue: true, comment: 'Monitor dangerous role updates' },
                 antiWebhook: { type: DataTypes.BOOLEAN, defaultValue: true, comment: 'Monitor webhook creation' },
                 antiBot: { type: DataTypes.BOOLEAN, defaultValue: true, comment: 'Monitor unauthorized bot additions' },
-                antiGuildUpdate: { type: DataTypes.BOOLEAN, defaultValue: false, comment: 'Monitor server setting changes' },
-                antiEmoji: { type: DataTypes.BOOLEAN, defaultValue: false, comment: 'Monitor emoji creation/deletion' },
-                antiChannelEdit: { type: DataTypes.BOOLEAN, defaultValue: false, comment: 'Monitor channel modifications' },
+                antiGuildUpdate: { type: DataTypes.BOOLEAN, defaultValue: true, comment: 'Monitor server setting changes' },
+                antiEmoji: { type: DataTypes.BOOLEAN, defaultValue: true, comment: 'Monitor emoji creation/deletion' },
+                antiChannelEdit: { type: DataTypes.BOOLEAN, defaultValue: true, comment: 'Monitor channel modifications' },
             },
             {
                 sequelize,
