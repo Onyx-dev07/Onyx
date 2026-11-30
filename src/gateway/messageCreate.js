@@ -400,7 +400,7 @@ module.exports = {
           } catch (error) {
             console.error('Command execution error:', error);
             botLogger.logError(error, `Prefix command: ${usedPrefixStr}${command.name}`, message.client).catch(() => {});
-            if (!commandResponded) {
+            if (!commandResponded && !command.suppressGenericError) {
               return message.reply('❌ Something went wrong while running this command.');
             }
           } finally {

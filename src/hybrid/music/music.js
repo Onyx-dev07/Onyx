@@ -61,6 +61,7 @@ module.exports = {
     name: 'music',
     aliases: ['m', 'song'],
     description: 'Play music from YouTube',
+    suppressGenericError: true,
 
     async execute(source, args = []) {
         const isSlash = typeof source.isCommand === 'function' && source.isCommand();

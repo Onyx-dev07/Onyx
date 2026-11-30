@@ -29,8 +29,11 @@ module.exports = {
 
         const isPlaylist = result.type === 'PLAYLIST';
         const tracks = isPlaylist ? result.tracks : [result.tracks[0]];
+        // KazagumoQueue.add() shifts the first track out of the supplied array
+        // when the queue is empty. Capture it first and pass a copy.
+        const first = tracks[0];
         player.data.delete('idle');
-        player.queue.add(tracks);
+        player.queue.add([...tracks]);
 
         if (!player.playing && !player.paused) {
             try {
@@ -40,21 +43,19 @@ module.exports = {
             }
         }
 
-        const first = tracks[0];
-        const card = musicCard.queued({
-            title: first.title,
-            author: first.author,
-            url: first.uri,
-            duration: first.length,
-            count: tracks.length,
-            playlistName: result.playlistName,
-            requesterId: ctx.user?.id,
-        });
-
         try {
+            const card = musicCard.queued({
+                title: first.title,
+                author: first.author,
+                url: first.uri,
+                duration: first.length,
+                count: tracks.length,
+                playlistName: result.playlistName,
+                requesterId: ctx.user?.id,
+            });
             return await source.reply(card);
         } catch (error) {
-            console.error(`Music queued card failed: ${error?.message || error}`);
+            console.error('Music queued response failed:', error);
             try {
                 return await source.reply(`✅ Queued **${first.title || 'track'}**`);
             } catch (_) {
