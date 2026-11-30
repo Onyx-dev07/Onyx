@@ -29,6 +29,7 @@ module.exports = {
 
         const isPlaylist = result.type === 'PLAYLIST';
         const tracks = isPlaylist ? result.tracks : [result.tracks[0]];
+        player.data.delete('idle');
         player.queue.add(tracks);
 
         if (!player.playing && !player.paused) {
@@ -40,7 +41,7 @@ module.exports = {
         }
 
         const first = tracks[0];
-        return source.reply(musicCard.queued({
+        const card = musicCard.queued({
             title: first.title,
             author: first.author,
             url: first.uri,
@@ -48,6 +49,17 @@ module.exports = {
             count: tracks.length,
             playlistName: result.playlistName,
             requesterId: ctx.user?.id,
-        }));
+        });
+
+        try {
+            return await source.reply(card);
+        } catch (error) {
+            console.error(`Music queued card failed: ${error?.message || error}`);
+            try {
+                return await source.reply(`✅ Queued **${first.title || 'track'}**`);
+            } catch (_) {
+                return null;
+            }
+        }
     },
 };

@@ -106,9 +106,12 @@ function registerEvents(client) {
     });
 
     manager.on('playerEmpty', async (player) => {
+        // Keep the voice connection alive when a queue finishes so the bot does
+        // not leave the call between songs. Explicit `music leave`/`stop` still
+        // disconnects it.
         await editControlMessage(player, musicCard.info('Queue Finished', 'The queue is empty. Add more tracks with `/music play`.'));
         player.data.delete('controlMessage');
-        manager.destroyPlayer(player.guildId);
+        player.data.set('idle', true);
     });
 
     manager.on('playerClosed', (player) => {

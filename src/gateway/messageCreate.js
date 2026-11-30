@@ -385,13 +385,26 @@ module.exports = {
             }
           }
 
+          // Track replies so a late failure cannot stack a generic error on top
+          // of a response the user already received (e.g. music starts playing).
+          const originalReply = message.reply;
+          let commandResponded = false;
+          message.reply = (...replyArgs) => {
+            commandResponded = true;
+            return originalReply.apply(message, replyArgs);
+          };
+
           try {
             await command.execute(message, args);
             botLogger.logPrefixCommand(message, command.name, usedPrefixStr);
           } catch (error) {
             console.error('Command execution error:', error);
             botLogger.logError(error, `Prefix command: ${usedPrefixStr}${command.name}`, message.client).catch(() => {});
-            return message.reply('❌ Something went wrong while running this command.');
+            if (!commandResponded) {
+              return message.reply('❌ Something went wrong while running this command.');
+            }
+          } finally {
+            message.reply = originalReply;
           }
           return;
         } catch (error) {
