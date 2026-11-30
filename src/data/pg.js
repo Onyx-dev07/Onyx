@@ -11,13 +11,20 @@ const realPool = hasDatabase
     ? new Pool({
         connectionString,
         ssl: dbStatus.sslOptions(connectionString),
-        max: 10,
-        idleTimeoutMillis: 30000,
+        max: Number(process.env.PG_POOL_MAX) || 4,
+        idleTimeoutMillis: 10000,
         connectionTimeoutMillis: 15000
     })
     : null;
 
 const emptyResult = () => ({ rows: [], rowCount: 0 });
+
+// Used by the reconnect probe. It bypasses the availability gate but still
+// goes through the shared pool, so retries cannot exceed the pool limit.
+const rawQuery = async (text, params) => {
+    if (!realPool) throw new Error('No database pool configured');
+    return realPool.query(text, params);
+};
 
 const query = async (text, params) => {
     if (!dbStatus.isDatabaseAvailable() || !realPool) return emptyResult();
@@ -70,7 +77,7 @@ pool.on('error', (err) => {
     else dbStatus.connectionFailed(err, 'PostgreSQL idle client');
 });
 
-module.exports = { pool, query, getOne, getAll, run };
+module.exports = { pool, rawQuery, query, getOne, getAll, run };
 
 /**
  * Project: Onyx

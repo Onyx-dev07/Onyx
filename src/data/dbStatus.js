@@ -42,7 +42,7 @@ function isConnectionError(error) {
         error?.code || error?.original?.code || '',
         error?.message || error?.original?.message || error || '',
     ].join(' ');
-    return /ECONNREFUSED|ECONNRESET|ETIMEDOUT|ENOTFOUND|EHOSTUNREACH|ENETUNREACH|ENETDOWN|EHOSTDOWN|EAI_AGAIN|ECONNABORTED|Connection terminated|connection manager was closed|socket hang up|network is unreachable|timeout exceeded/i.test(message);
+    return /ECONNREFUSED|ECONNRESET|ETIMEDOUT|ENOTFOUND|EHOSTUNREACH|ENETUNREACH|ENETDOWN|EHOSTDOWN|EAI_AGAIN|ECONNABORTED|EMAXCONNSESSION|max clients reached|too many clients|pool_size|remaining connection slots|Connection terminated|connection manager was closed|socket hang up|network is unreachable|timeout exceeded/i.test(message);
 }
 
 function isAuthFailure(error) {
@@ -64,18 +64,12 @@ function notifyAvailability(available) {
 }
 
 async function probeDatabase() {
-    const url = configuredUrl();
     if (!hasConfiguredDatabase() || disabled) return false;
 
     try {
-        const { Client } = require('pg');
-        const client = new Client({
-            connectionString: url,
-            ssl: sslOptions(url),
-            connectionTimeoutMillis: 7000,
-        });
-        await client.connect();
-        await client.end();
+        // Reuse the shared pool so retries never open an extra session.
+        const { rawQuery } = require('./pg');
+        await rawQuery('select 1');
         return true;
     } catch (_) {
         return false;

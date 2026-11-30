@@ -14,7 +14,7 @@ const sequelize = new Sequelize(DATABASE_URL, {
         timestamps: true,
     },
     pool: {
-        max: 5,
+        max: Number(process.env.SEQUELIZE_POOL_MAX) || 4,
         min: 0,
         acquire: 15000,
         idle: 10000
