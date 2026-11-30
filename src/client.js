@@ -12,6 +12,7 @@ const { loadSlashCommands, loadPrefixCommands, loadHybridCommands, reloadAllComm
 const { colors, printHeader, printLoading, printSuccess, printError, printInfo, printSystemReady } = require('./lib/consoleLogger');
 const botLogger    = require('./lib/botLogger');
 const { startStatusRotation, stopStatusRotation } = require('./lib/statusRotator');
+const { initMusic, destroyMusic } = require('./lib/musicManager');
 const { startHealthServer } = require('./healthServer');
 
 // Render Web Services need $PORT bound before any long-running initialization.
@@ -193,6 +194,7 @@ process.on('uncaughtException', (error) => {
   async function gracefulShutdown(signal) {
     console.log(`\n${colors.YELLOW}⚠${colors.RESET}  Received ${signal}, shutting down gracefully...`);
     stopStatusRotation(client);
+    destroyMusic();
     client.destroy();
     try { await models.sequelize.close(); } catch (_) {}
     process.exit(0);
@@ -219,6 +221,8 @@ process.on('uncaughtException', (error) => {
     printSuccess(`Authentication successful → ${colors.PURPLE}${client.user.tag}${colors.RESET}`);
 
     botLogger.init(client);
+
+    initMusic(client);
 
     startStatusRotation(client);
 

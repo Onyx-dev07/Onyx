@@ -18,6 +18,7 @@ const farewellHandler = require('./interactions/farewellHandler');
 const reactionRolesHandler = require('./interactions/reactionRolesHandler');
 const automodHandler = require('./interactions/automodHandler');
 const antinukeHandler = require('./interactions/antinukeHandler');
+const musicHandler = require('./interactions/musicHandler');
 const ticketHandler = require('./interactions/ticketHandler');
 const containerBuilderHandler = require('./interactions/containerBuilderHandler');
 const ignoreDb = require('../data/ignoreDb');
@@ -37,6 +38,7 @@ const handlers = [
   reactionRolesHandler,
   automodHandler,
   antinukeHandler,
+  musicHandler,
   ticketHandler,
   containerBuilderHandler
 ];

@@ -23,6 +23,44 @@ module.exports = {
     DATABASE_URL: process.env.DATABASE_URL || '',
     DATABASE_URL_UNPOOLED: process.env.DATABASE_URL_UNPOOLED || '',
 
+    LAVALINK: {
+        // LAVALINK_NODES is a JSON array of { name, host, port, password, secure, region }.
+        // Individual LAVALINK_* variables are supported as a single-node fallback.
+        NODES: (() => {
+            try {
+                const raw = process.env.LAVALINK_NODES;
+                const parsed = raw ? JSON.parse(raw) : null;
+                if (Array.isArray(parsed) && parsed.length) {
+                    return parsed
+                        .filter((node) => node && (node.url || (node.host && node.port)))
+                        .map((node, index) => ({
+                            name: String(node.name || `node-${index + 1}`),
+                            url: String(node.url || `${node.host}:${node.port}`),
+                            auth: String(node.auth ?? node.password ?? ''),
+                            secure: String(node.secure) === 'true' || node.secure === true,
+                            group: String(node.group || node.region || 'default'),
+                        }));
+                }
+            } catch (_) {
+                // Fall through to the single-node configuration below.
+            }
+
+            if (process.env.LAVALINK_HOST && process.env.LAVALINK_PORT) {
+                return [{
+                    name: process.env.LAVALINK_NAME || 'lavalink',
+                    url: `${process.env.LAVALINK_HOST}:${process.env.LAVALINK_PORT}`,
+                    auth: process.env.LAVALINK_PASSWORD || '',
+                    secure: String(process.env.LAVALINK_SECURE || 'false').toLowerCase() === 'true',
+                    group: process.env.LAVALINK_REGION || 'default',
+                }];
+            }
+
+            return [];
+        })(),
+        DEFAULT_VOLUME: Number(process.env.MUSIC_DEFAULT_VOLUME) || 80,
+        MAX_VOLUME: Number(process.env.MUSIC_MAX_VOLUME) || 150,
+    },
+
     SERPAPI: {
         API_KEY: process.env.SERPAPI_API_KEY || '',
     },

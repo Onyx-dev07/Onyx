@@ -313,6 +313,23 @@ const registry = {
       { name: 'clear',       description: 'Clear all tasks at once' },
     ]
   },
+  music: {
+    title: 'Music Commands',
+    commands: [
+      { name: 'music play <query>',     description: 'Play a YouTube track or playlist' },
+      { name: 'music pause',            description: 'Pause the current track' },
+      { name: 'music resume',           description: 'Resume the paused track' },
+      { name: 'music skip',             description: 'Skip the current track' },
+      { name: 'music stop',             description: 'Stop playback and clear the queue' },
+      { name: 'music queue [page]',     description: 'Show the music queue' },
+      { name: 'music nowplaying',       description: 'Show the current track' },
+      { name: 'music volume [value]',   description: 'Show or change the volume' },
+      { name: 'music loop <mode>',      description: 'Set loop mode: none, track, queue' },
+      { name: 'music shuffle',          description: 'Shuffle the queue' },
+      { name: 'music join',             description: 'Join your voice channel' },
+      { name: 'music leave',            description: 'Leave the voice channel' },
+    ]
+  },
   voice: {
     title: 'Voice Commands',
     commands: [

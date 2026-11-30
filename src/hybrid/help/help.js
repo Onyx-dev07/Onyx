@@ -171,6 +171,16 @@ const extraCategories = {
         catEmoji: 'cat_voice',
         commands: ['voice kick', 'voice kickall', 'voice mute', 'voice muteall', 'voice unmute', 'voice unmuteall', 'voice deafen', 'voice deafenall', 'voice undeafen', 'voice undeafenall', 'voice move', 'voice moveall', 'voice pull', 'voice pullall', 'voice lock', 'voice unlock', 'voice private', 'voice unprivate']
     },
+    music: {
+        name: 'Music',
+        description: 'YouTube playback, queue & voice controls',
+        catEmoji: 'music',
+        commands: [
+            'music play <query>', 'music pause', 'music resume', 'music skip', 'music stop',
+            'music queue [page]', 'music nowplaying', 'music volume [value]',
+            'music loop <mode>', 'music shuffle', 'music join', 'music leave'
+        ]
+    },
     ai: {
         name: 'Artificial Intelligence',
         description: 'AI chat, image analysis & more',

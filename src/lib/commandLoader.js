@@ -24,9 +24,6 @@ function getAllJsFiles(dir, skipSubcommandsDirs = false) {
                 continue;
             }
             
-            if (entry.name === 'music') {
-                continue;
-            }
             files.push(...getAllJsFiles(fullPath, skipSubcommandsDirs));
         } else if (entry.isFile() && entry.name.endsWith('.js')) {
             files.push(fullPath);
