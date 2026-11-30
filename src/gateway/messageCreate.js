@@ -41,7 +41,7 @@ const autoReactCache = new Map();
 const blacklistUserCache = new Map();
 const blacklistGuildCache = new Map();
 const CACHE_TTL = 30000;
-const AFK_NOTICE_DELETE_MS = 5 * 60 * 1000;
+const AFK_NOTICE_DELETE_MS = 60 * 1000;
 
 function getCached(cache, key) {
   const entry = cache.get(key);
