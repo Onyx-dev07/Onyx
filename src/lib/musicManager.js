@@ -167,6 +167,14 @@ function initMusic(client) {
     return manager;
 }
 
+function destroyPlayer(guildId) {
+    if (!manager) return false;
+    const player = manager.getPlayer(guildId);
+    if (!player) return false;
+    manager.destroyPlayer(guildId);
+    return true;
+}
+
 function destroyMusic() {
     if (nodeSupervisorTimer) {
         clearInterval(nodeSupervisorTimer);
@@ -182,6 +190,7 @@ function destroyMusic() {
 module.exports = {
     initMusic,
     destroyMusic,
+    destroyPlayer,
     isReady,
     getManager,
     getPlayer,
