@@ -8,6 +8,7 @@ const musicCard = require('./musicCard');
 const { printInfo, printSuccess, printWarn, printError } = require('./consoleLogger');
 
 let manager = null;
+let nodeSupervisorTimer = null;
 
 function isReady() {
     return Boolean(manager);
@@ -19,6 +20,43 @@ function getManager() {
 
 function getPlayer(guildId) {
     return manager?.getPlayer(guildId);
+}
+
+function getConnectedNode() {
+    if (!manager) return null;
+    const shoukaku = manager.shoukaku;
+    if (typeof shoukaku.options.nodeResolver === 'function') {
+        return shoukaku.options.nodeResolver(shoukaku.nodes) || null;
+    }
+    for (const node of shoukaku.nodes.values()) {
+        if (node.state === 1) return node;
+    }
+    return null;
+}
+
+async function waitForNode(timeoutMs = 8000) {
+    if (getConnectedNode()) return true;
+    const deadline = Date.now() + timeoutMs;
+    while (Date.now() < deadline) {
+        await new Promise((resolve) => setTimeout(resolve, 250));
+        if (getConnectedNode()) return true;
+    }
+    return false;
+}
+
+// Shoukaku removes a node after its retry budget is exhausted. Re-add it so a
+// temporary Lavalink outage cannot leave music permanently broken.
+function ensureConfiguredNodes() {
+    if (!manager?.shoukaku?.id) return;
+    const nodes = manager.shoukaku.nodes;
+    for (const nodeConfig of config.LAVALINK.NODES) {
+        const existing = nodes.get(nodeConfig.name);
+        if (!existing) {
+            manager.shoukaku.addNode(nodeConfig);
+        } else if (existing.state === 3) {
+            existing.connect().catch(() => {});
+        }
+    }
 }
 
 async function editControlMessage(player, payload) {
@@ -108,20 +146,29 @@ function initMusic(client) {
         new Connectors.DiscordJS(client),
         nodes,
         {
+            resume: true,
+            resumeByLibrary: true,
             moveOnDisconnect: true,
             reconnectTries: 5,
-            reconnectInterval: 5000,
-            restTimeout: 10000,
-            voiceConnectionTimeout: 15000,
+            // Shoukaku expects seconds here, not milliseconds.
+            reconnectInterval: 5,
+            restTimeout: 10,
+            voiceConnectionTimeout: 15,
         }
     );
 
     registerEvents(client);
+    nodeSupervisorTimer = setInterval(ensureConfiguredNodes, 15000);
+    if (typeof nodeSupervisorTimer.unref === 'function') nodeSupervisorTimer.unref();
     printSuccess(`Music manager ready — ${nodes.length} Lavalink node(s) configured`);
     return manager;
 }
 
 function destroyMusic() {
+    if (nodeSupervisorTimer) {
+        clearInterval(nodeSupervisorTimer);
+        nodeSupervisorTimer = null;
+    }
     if (!manager) return;
     for (const guildId of [...manager.players.keys()]) {
         manager.destroyPlayer(guildId);
@@ -135,4 +182,6 @@ module.exports = {
     isReady,
     getManager,
     getPlayer,
+    getConnectedNode,
+    waitForNode,
 };

@@ -222,8 +222,6 @@ process.on('uncaughtException', (error) => {
 
     botLogger.init(client);
 
-    initMusic(client);
-
     startStatusRotation(client);
 
     printLoading('Synchronizing slash commands');
@@ -270,6 +268,9 @@ process.on('uncaughtException', (error) => {
     printError('DISCORD_TOKEN is not set — health server is running, but Discord login was skipped.');
     return;
   }
+
+  // Must run before login: Shoukaku connects nodes on the clientReady event.
+  initMusic(client);
 
   printLoading('Discord authentication');
   try {

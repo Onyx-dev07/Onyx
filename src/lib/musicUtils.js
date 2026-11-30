@@ -39,6 +39,11 @@ async function ensurePlayer(ctx) {
         return null;
     }
 
+    if (!(await musicManager.waitForNode())) {
+        await fail(ctx, 'No Lavalink Node', 'No Lavalink node is connected yet. Check `LAVALINK_NODES` and the bot logs, then retry in a few seconds.');
+        return null;
+    }
+
     let player = manager.getPlayer(ctx.guildId);
     try {
         if (!player) {
@@ -54,7 +59,11 @@ async function ensurePlayer(ctx) {
             if (player.voiceId !== voiceChannel.id) player.setVoiceChannel(voiceChannel.id);
         }
     } catch (error) {
-        await fail(ctx, 'Could Not Join Voice', error?.message || 'The bot could not connect to that voice channel.');
+        const message = error?.message || 'The bot could not connect to that voice channel.';
+        const detail = /No node found/i.test(message)
+            ? 'No Lavalink node is connected yet. Check `LAVALINK_NODES` and the bot logs, then retry in a few seconds.'
+            : message;
+        await fail(ctx, 'Could Not Join Voice', detail);
         return null;
     }
 
