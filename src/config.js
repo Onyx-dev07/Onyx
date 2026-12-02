@@ -3,6 +3,56 @@
 
 require('dotenv').config();
 
+// Appended after the configured nodes when at least one node is configured.
+// The first connected node in this order is used, so your own nodes stay the
+// priority and these only take over when every configured node is offline.
+// Nazha's sg-1..sg-3 hostnames do not resolve, so only the main node is
+// listed here.
+const FALLBACK_LAVALINK_NODES = [
+    {
+        name: 'nazha-fallback',
+        url: 'lavalink.nazha.online:443',
+        auth: 'nazhafreelava',
+        secure: true,
+        group: 'fallback',
+    },
+    {
+        name: 'triniumhost-fallback',
+        url: 'lavalink-v4.triniumhost.com:443',
+        auth: 'free',
+        secure: true,
+        group: 'fallback',
+    },
+    {
+        name: 'millohost-fallback',
+        url: 'lava-v4.millohost.my.id:443',
+        auth: 'https://discord.gg/mjS5J2K3ep',
+        secure: true,
+        group: 'fallback',
+    },
+];
+
+function normalizeNodeUrl(url) {
+    return String(url || '')
+        .trim()
+        .toLowerCase()
+        .replace(/^https?:\/\//, '')
+        .replace(/\/+$/, '');
+}
+
+function withFallbackNodes(nodes) {
+    // An empty list means music is disabled, so keep it empty.
+    if (!nodes.length) return nodes;
+    const merged = [...nodes];
+    for (const fallback of FALLBACK_LAVALINK_NODES) {
+        const exists = merged.some(
+            (node) => node.name === fallback.name || normalizeNodeUrl(node.url) === normalizeNodeUrl(fallback.url),
+        );
+        if (!exists) merged.push({ ...fallback });
+    }
+    return merged;
+}
+
 module.exports = {
     BOT_NAME: 'Ultron',
     BOT_TOKEN: process.env.DISCORD_TOKEN || process.env.TOKEN || '',
@@ -31,7 +81,7 @@ module.exports = {
                 const raw = process.env.LAVALINK_NODES;
                 const parsed = raw ? JSON.parse(raw) : null;
                 if (Array.isArray(parsed) && parsed.length) {
-                    return parsed
+                    return withFallbackNodes(parsed
                         .filter((node) => node && (node.url || (node.host && node.port)))
                         .map((node, index) => ({
                             name: String(node.name || `node-${index + 1}`),
@@ -39,23 +89,23 @@ module.exports = {
                             auth: String(node.auth ?? node.password ?? ''),
                             secure: String(node.secure) === 'true' || node.secure === true,
                             group: String(node.group || node.region || 'default'),
-                        }));
+                        })));
                 }
             } catch (_) {
                 // Fall through to the single-node configuration below.
             }
 
             if (process.env.LAVALINK_HOST && process.env.LAVALINK_PORT) {
-                return [{
+                return withFallbackNodes([{
                     name: process.env.LAVALINK_NAME || 'lavalink',
                     url: `${process.env.LAVALINK_HOST}:${process.env.LAVALINK_PORT}`,
                     auth: process.env.LAVALINK_PASSWORD || '',
                     secure: String(process.env.LAVALINK_SECURE || 'false').toLowerCase() === 'true',
                     group: process.env.LAVALINK_REGION || 'default',
-                }];
+                }]);
             }
 
-            return [];
+            return withFallbackNodes([]);
         })(),
         DEFAULT_VOLUME: Number(process.env.MUSIC_DEFAULT_VOLUME) || 80,
         MAX_VOLUME: Number(process.env.MUSIC_MAX_VOLUME) || 150,

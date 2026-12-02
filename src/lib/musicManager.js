@@ -9,6 +9,10 @@ const { printInfo, printSuccess, printWarn, printError } = require('./consoleLog
 
 let manager = null;
 let nodeSupervisorTimer = null;
+// Shoukaku retries a failed node every few seconds, which floods the console
+// during an outage. Log only the first failure per node and stay quiet until
+// that node reconnects.
+const nodeOutages = new Set();
 
 // ws collapses multi-address connection failures into an AggregateError whose
 // message is just "AggregateError". Surface the underlying causes instead.
@@ -45,12 +49,15 @@ function getConnectedNode() {
     return null;
 }
 
-async function waitForNode(timeoutMs = 8000) {
+async function waitForNode(timeoutMs = 12000) {
     if (getConnectedNode()) return true;
     const deadline = Date.now() + timeoutMs;
     while (Date.now() < deadline) {
         await new Promise((resolve) => setTimeout(resolve, 250));
         if (getConnectedNode()) return true;
+        // Shoukaku drops a node once its retry budget runs out; bring the
+        // configured nodes back instead of waiting for the 15s supervisor.
+        ensureConfiguredNodes();
     }
     return false;
 }
@@ -83,18 +90,25 @@ async function editControlMessage(player, payload) {
 
 function registerEvents(client) {
     manager.shoukaku.on('ready', (name) => {
-        printSuccess(`Lavalink node connected — ${name}`);
+        const recovered = nodeOutages.delete(name);
+        printSuccess(`Lavalink node connected — ${name}${recovered ? ' (recovered)' : ''}`);
     });
 
     manager.shoukaku.on('error', (name, error) => {
+        if (nodeOutages.has(name)) return;
+        nodeOutages.add(name);
         printError(`Lavalink ${name} error: ${describeNodeError(error)}`);
     });
 
     manager.shoukaku.on('close', (name, code, reason) => {
+        if (nodeOutages.has(name)) return;
+        nodeOutages.add(name);
         printWarn(`Lavalink ${name} disconnected (${code})${reason ? `: ${reason}` : ''}`);
     });
 
     manager.shoukaku.on('reconnecting', (name, reconnectsLeft) => {
+        if (nodeOutages.has(name)) return;
+        nodeOutages.add(name);
         printInfo(`Reconnecting to Lavalink ${name} (${reconnectsLeft} attempts left)`);
     });
 
@@ -160,6 +174,15 @@ function initMusic(client) {
         new Connectors.DiscordJS(client),
         nodes,
         {
+            // Nodes are ordered in config: your nodes first, fallback nodes
+            // last. New players use the first connected node in that order.
+            nodeResolver: (nodes) => {
+                for (const nodeConfig of config.LAVALINK.NODES) {
+                    const node = nodes.get(nodeConfig.name);
+                    if (node?.state === 1) return node;
+                }
+                return undefined;
+            },
             resume: true,
             resumeByLibrary: true,
             moveOnDisconnect: true,
@@ -191,6 +214,7 @@ function destroyMusic() {
         clearInterval(nodeSupervisorTimer);
         nodeSupervisorTimer = null;
     }
+    nodeOutages.clear();
     if (!manager) return;
     for (const guildId of [...manager.players.keys()]) {
         manager.destroyPlayer(guildId);
