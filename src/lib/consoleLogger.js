@@ -63,7 +63,7 @@ function printHeader() {
   const dot  = p.dim('▸');
 
   const name =
-    p.b1('O') + p.b2('N') + p.b3('Y') + p.b4('X');
+    p.b1('U') + p.b2('L') + p.b3('T') + p.b4('R') + p.b5('O') + p.b1('N');
 
   const lines = [
     '',
