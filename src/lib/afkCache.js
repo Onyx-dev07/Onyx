@@ -1,4 +1,4 @@
-// © Author: Onyx
+// © Author: Ultron
 // https://discord.gg/QnWNz2dKCE
 
 const CACHE_TTL = 30000;

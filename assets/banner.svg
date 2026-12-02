@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="420" viewBox="0 0 1280 420" role="img" aria-label="Onyx terminal console - antinuke, automod, antiraid and whitelist modules across 140 commands and 28 security modules" font-family="'JetBrains Mono','Fira Code','SFMono-Regular',Menlo,Consolas,monospace">
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="420" viewBox="0 0 1280 420" role="img" aria-label="Ultron terminal console - antinuke, automod, antiraid and whitelist modules across 140 commands and 28 security modules" font-family="'JetBrains Mono','Fira Code','SFMono-Regular',Menlo,Consolas,monospace">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#07080b"/>
@@ -48,7 +48,7 @@
   <circle cx="86" cy="68" r="6" fill="#ff6b81"/>
   <circle cx="108" cy="68" r="6" fill="#ffc66d"/>
   <circle cx="130" cy="68" r="6" fill="#6ee7a8"/>
-  <text x="158" y="73" fill="#8b909c" font-size="13.5">onyx@discord: ~/security</text>
+  <text x="158" y="73" fill="#8b909c" font-size="13.5">ultron@discord: ~/security</text>
   <text x="360" y="73" fill="#4f535e" font-size="12.5">— zsh</text>
 
   <g>
@@ -110,7 +110,7 @@
   <!-- right column: wordmark -->
   <g>
     <text x="816" y="130" fill="#ff8fb1" font-size="11.5" letter-spacing="3.4" opacity="0.85">// SECURITY CONSOLE</text>
-    <text x="812" y="226" fill="url(#word)" font-size="94" font-weight="700" letter-spacing="13">ONYX</text>
+    <text x="812" y="226" fill="url(#word)" font-size="88" font-weight="700" letter-spacing="2">ULTRON</text>
     <rect x="818" y="242" width="104" height="5" fill="#ff8fb1"/>
     <text x="816" y="282" fill="#ff8fb1" font-size="11.5" letter-spacing="2.7">ANTINUKE &#183; ANTIRAID &#183; AUTOMOD</text>
     <text x="816" y="318" font-size="13">

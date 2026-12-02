@@ -13,24 +13,24 @@ jobs:
       postgres:
         image: postgres:16
         env:
-          POSTGRES_USER: Onyx
-          POSTGRES_PASSWORD: Onyx
-          POSTGRES_DB: Onyx
+          POSTGRES_USER: Ultron
+          POSTGRES_PASSWORD: Ultron
+          POSTGRES_DB: Ultron
         ports:
           - 5432:5432
         options: >-
-          --health-cmd "pg_isready -U Onyx -d Onyx"
+          --health-cmd "pg_isready -U Ultron -d Ultron"
           --health-interval 10s
           --health-timeout 5s
           --health-retries 5
 
     env:
-      POSTGRES_URL: postgresql://Onyx:Onyx@localhost:5432/Onyx
+      POSTGRES_URL: postgresql://Ultron:Ultron@localhost:5432/Ultron
       POSTGRES_HOST: localhost
       POSTGRES_PORT: 5432
-      POSTGRES_DB: Onyx
-      POSTGRES_USER: Onyx
-      POSTGRES_PASSWORD: Onyx
+      POSTGRES_DB: Ultron
+      POSTGRES_USER: Ultron
+      POSTGRES_PASSWORD: Ultron
       POSTGRES_SSL: "false"
       SCHEMA_VERSION: "1"
       SCHEMA_VERSION_LABEL: "baseline-v1"

@@ -1,4 +1,4 @@
-// © Author: Onyx
+// © Author: Ultron
 // https://discord.gg/QnWNz2dKCE
 
 const { Client, GatewayIntentBits, Partials, Collection, REST, Routes } = require('discord.js');
@@ -45,7 +45,7 @@ process.on('uncaughtException', (error) => {
 });
 
 (async () => {
-  global.onyx = {
+  global.ultron = {
     bot: { color: '#5865F2' },
     addons: {
       ai: { geminiApiKeys: null }
@@ -281,10 +281,10 @@ process.on('uncaughtException', (error) => {
 })();
 
 /**
- * Project: Onyx
- * Author: Onyx
- * Organization: Onyx
- * GitHub: https://github.com/Onyx-dev07
+ * Project: Ultron
+ * Author: Ultron
+ * Organization: Ultron
+ * GitHub: https://github.com/Ultron-dev07
  * License: Custom
- * © 2026 Onyx. All rights reserved.
+ * © 2026 Ultron. All rights reserved.
  */

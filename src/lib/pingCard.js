@@ -1,4 +1,4 @@
-// © Author: Onyx
+// © Author: Ultron
 // https://discord.gg/QnWNz2dKCE
 
 const {
@@ -138,7 +138,7 @@ async function buildPingCard(client, roundtripMs) {
                         new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Small).setDivider(false)
                 )
                 .addTextDisplayComponents(
-                        new TextDisplayBuilder().setContent('-# Onyx service health · Support below')
+                        new TextDisplayBuilder().setContent('-# Ultron service health · Support below')
                 )
                 .addActionRowComponents(
                         new ActionRowBuilder().addComponents(

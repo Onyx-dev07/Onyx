@@ -1,5 +1,5 @@
-// Onyx Discord Bot
-// Author: Onyx
+// Ultron Discord Bot
+// Author: Ultron
 
 const dbStatus = require('../src/data/dbStatus');
 const { query, pool } = require('../src/data/pg');
@@ -7,13 +7,13 @@ const sequelize = require('../src/data/sequelize');
 const models = require('../src/data/models');
 const { GuildPrefix } = models;
 
-const TABLE = 'onyx_service_check';
+const TABLE = 'ultron_service_check';
 
 async function verifyPooledPostgres() {
     const ping = await query('SELECT 1 AS ok');
     if (ping.rows[0]?.ok !== 1) throw new Error('Pooled Postgres ping did not return 1');
 
-    const token = `onyx-verify-${Date.now()}`;
+    const token = `ultron-verify-${Date.now()}`;
     await query(`CREATE TABLE IF NOT EXISTS ${TABLE} (value TEXT NOT NULL)`);
     await query(`INSERT INTO ${TABLE} (value) VALUES ($1)`, [token]);
     const rows = await query(`SELECT value FROM ${TABLE} WHERE value = $1`, [token]);
@@ -56,9 +56,9 @@ async function verifyPrefixPersistence() {
         prefixPersistence: await verifyPrefixPersistence(),
     };
 
-    console.log('[Onyx] Neon service checks passed:', JSON.stringify(results));
+    console.log('[Ultron] Neon service checks passed:', JSON.stringify(results));
 })().catch((error) => {
-    console.error('[Onyx] Neon service check failed:', error.message);
+    console.error('[Ultron] Neon service check failed:', error.message);
     process.exitCode = 1;
 }).finally(async () => {
     await pool.end().catch(() => {});

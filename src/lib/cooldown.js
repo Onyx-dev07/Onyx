@@ -1,4 +1,4 @@
-// © Author: Onyx
+// © Author: Ultron
 // https://discord.gg/QnWNz2dKCE
 
 const DEFAULT_COOLDOWN_MS = 3000;
@@ -43,10 +43,10 @@ function clearPendingReply(userId) {
 module.exports = { checkCooldown, storePendingReply, clearPendingReply };
 
 /**
- * Project: Onyx
- * Author: Onyx
- * Organization: Onyx
- * GitHub: https://github.com/Onyx-dev07
+ * Project: Ultron
+ * Author: Ultron
+ * Organization: Ultron
+ * GitHub: https://github.com/Ultron-dev07
  * License: Custom
- * © 2026 Onyx. All rights reserved.
+ * © 2026 Ultron. All rights reserved.
  */

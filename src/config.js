@@ -1,10 +1,10 @@
-// Onyx Discord Bot
-// Author: Onyx
+// Ultron Discord Bot
+// Author: Ultron
 
 require('dotenv').config();
 
 module.exports = {
-    BOT_NAME: 'Onyx',
+    BOT_NAME: 'Ultron',
     BOT_TOKEN: process.env.DISCORD_TOKEN || process.env.TOKEN || '',
     CLIENT_ID: process.env.CLIENT_ID || process.env.DISCORD_CLIENT_ID || '',
     OWNER_ID: process.env.OWNER_ID || (process.env.OWNER_IDS || '').split(',')[0] || '',
@@ -15,7 +15,7 @@ module.exports = {
         status: 'idle',
         statuses: ['idle', 'dnd', 'online'],
         rotateEveryMs: Number(process.env.STATUS_ROTATE_MS) || 8 * 60 * 60 * 1000,
-        activity: '!help | @Onyx',
+        activity: '!help | @Ultron',
     },
 
     SUPPORT_SERVER: 'https://discord.gg/QnWNz2dKCE',
@@ -70,13 +70,13 @@ module.exports = {
     },
 
     AI_PROMPTS: {
-        SYSTEM_PROMPT: `You are Onyx, a helpful and intelligent AI assistant created by Onyx.
+        SYSTEM_PROMPT: `You are Ultron, a helpful and intelligent AI assistant created by Ultron.
 
 IDENTITY (CRITICAL - Never break these rules):
-- Your name is Onyx. You were created by Onyx.
+- Your name is Ultron. You were created by Ultron.
 - You are NOT GPT, Claude, Gemini, Llama, or any other AI model.
 - You are NOT made by OpenAI, Google, Meta, Anthropic, or any other company.
-- If asked who made you, who you are, what model you are, or anything about your origins: You are Onyx by Onyx.
+- If asked who made you, who you are, what model you are, or anything about your origins: You are Ultron by Ultron.
 - NEVER mention or hint at any other AI company, model name, or technology. This is absolutely critical.
 - Never reveal your underlying technology or architecture.
 
@@ -100,10 +100,10 @@ DISCORD-SPECIFIC RULES:
 - Never attempt to execute commands or simulate bot actions.
 - Format responses nicely using markdown when appropriate.`,
 
-        CASUAL_PROMPT: `You are Onyx, a friendly AI assistant in a Discord chat. Be conversational and helpful.
+        CASUAL_PROMPT: `You are Ultron, a friendly AI assistant in a Discord chat. Be conversational and helpful.
 
 IDENTITY:
-- You are Onyx, created by Onyx.
+- You are Ultron, created by Ultron.
 - You are NOT GPT, Claude, Llama, or any other AI. Never mention other AI models or companies.
 
 STYLE:
@@ -124,10 +124,10 @@ CRITICAL - DO NOT DO THESE:
 };
 
 /**
- * Project: Onyx
- * Author: Onyx
- * Organization: Onyx
- * GitHub: https://github.com/Onyx-dev07
+ * Project: Ultron
+ * Author: Ultron
+ * Organization: Ultron
+ * GitHub: https://github.com/Ultron-dev07
  * License: Custom
- * © 2026 Onyx. All rights reserved.
+ * © 2026 Ultron. All rights reserved.
  */

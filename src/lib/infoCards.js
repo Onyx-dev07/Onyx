@@ -1,4 +1,4 @@
-// © Author: Onyx
+// © Author: Ultron
 // https://discord.gg/QnWNz2dKCE
 
 const {
@@ -16,8 +16,8 @@ const {
 
 const emojis = require('../emojis.json');
 
-const BOT_FOOTER = '-# Bot information • Onyx';
-const SERVER_FOOTER = '-# Server information • Onyx';
+const BOT_FOOTER = '-# Bot information • Ultron';
+const SERVER_FOOTER = '-# Server information • Ultron';
 
 const VERIFICATION_LEVELS = {
         0: 'None',

@@ -1,4 +1,4 @@
-// © Author: Onyx
+// © Author: Ultron
 // https://discord.gg/QnWNz2dKCE
 
 
@@ -56,7 +56,7 @@ module.exports = {
                     srlimit: 10
                 },
                 headers: {
-                    'User-Agent': 'OnyxBot/1.0'
+                    'User-Agent': 'UltronBot/1.0'
                 },
                 timeout: 8000
             });
@@ -100,7 +100,7 @@ module.exports = {
                         format: 'json'
                     },
                     headers: {
-                        'User-Agent': 'OnyxBot/1.0'
+                        'User-Agent': 'UltronBot/1.0'
                     },
                     timeout: 8000
                 });
@@ -125,7 +125,7 @@ module.exports = {
                         format: 'json'
                     },
                     headers: {
-                        'User-Agent': 'OnyxBot/1.0'
+                        'User-Agent': 'UltronBot/1.0'
                     },
                     timeout: 8000
                 }).catch(() => null);
@@ -225,10 +225,10 @@ module.exports = {
 };
 
 /**
- * Project: Onyx
- * Author: Onyx
- * Organization: Onyx
- * GitHub: https://github.com/Onyx-dev07
+ * Project: Ultron
+ * Author: Ultron
+ * Organization: Ultron
+ * GitHub: https://github.com/Ultron-dev07
  * License: Custom
- * © 2026 Onyx. All rights reserved.
+ * © 2026 Ultron. All rights reserved.
  */

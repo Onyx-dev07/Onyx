@@ -1,4 +1,4 @@
-// © Author: Onyx
+// © Author: Ultron
 // https://discord.gg/QnWNz2dKCE
 
 
@@ -141,10 +141,10 @@ async function buildRoleplayResponse(action, actor, target, includeButton = true
 module.exports = { buildRoleplayResponse, roleplayActions };
 
 /**
- * Project: Onyx
- * Author: Onyx
- * Organization: Onyx
- * GitHub: https://github.com/Onyx-dev07
+ * Project: Ultron
+ * Author: Ultron
+ * Organization: Ultron
+ * GitHub: https://github.com/Ultron-dev07
  * License: Custom
- * © 2026 Onyx. All rights reserved.
+ * © 2026 Ultron. All rights reserved.
  */

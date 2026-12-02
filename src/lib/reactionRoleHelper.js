@@ -1,4 +1,4 @@
-// © Author: Onyx
+// © Author: Ultron
 // https://discord.gg/QnWNz2dKCE
 
 const ReactionRoles = require('../data/models/ReactionRoles');
@@ -48,10 +48,10 @@ function findMatchingPair(pairs, emoji) {
 module.exports = { getReactionRoleConfig, invalidateReactionRoleCache, getPairs, findMatchingPair };
 
 /**
- * Project: Onyx
- * Author: Onyx
- * Organization: Onyx
- * GitHub: https://github.com/Onyx-dev07
+ * Project: Ultron
+ * Author: Ultron
+ * Organization: Ultron
+ * GitHub: https://github.com/Ultron-dev07
  * License: Custom
- * © 2026 Onyx. All rights reserved.
+ * © 2026 Ultron. All rights reserved.
  */

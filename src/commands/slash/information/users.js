@@ -1,4 +1,4 @@
-// © Author: Onyx
+// © Author: Ultron
 // https://discord.gg/QnWNz2dKCE
 
 
@@ -19,7 +19,7 @@ const emojis = require('../../../emojis.json');
 module.exports = {
   data: new SlashCommandBuilder()
     .setName("users")
-    .setDescription("Checks total users of Onyx"),
+    .setDescription("Checks total users of Ultron"),
 
   async execute(interaction) {
     const { client } = interaction;
@@ -45,10 +45,10 @@ module.exports = {
 };
 
 /**
- * Project: Onyx
- * Author: Onyx
- * Organization: Onyx
- * GitHub: https://github.com/Onyx-dev07
+ * Project: Ultron
+ * Author: Ultron
+ * Organization: Ultron
+ * GitHub: https://github.com/Ultron-dev07
  * License: Custom
- * © 2026 Onyx. All rights reserved.
+ * © 2026 Ultron. All rights reserved.
  */

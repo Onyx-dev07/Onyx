@@ -1,6 +1,6 @@
 <div align="center">
 
-# Onyx
+# Ultron
 
 A feature-rich, open source multipurpose Discord bot built with Discord.js v14.
 Designed for server protection, community management, AI chat, and automation.
@@ -13,7 +13,7 @@ Designed for server protection, community management, AI chat, and automation.
 
 ## Overview
 
-Onyx is a fully self-hostable, open source multipurpose Discord bot engineered to replace the need for several bots in a single server. It supports both **prefix commands** (default: `!`) and **slash commands** through a unified hybrid command system. Persistent data is stored in a **PostgreSQL** database via Sequelize ORM, and every feature is configurable on a per-server basis through setup commands.
+Ultron is a fully self-hostable, open source multipurpose Discord bot engineered to replace the need for several bots in a single server. It supports both **prefix commands** (default: `!`) and **slash commands** through a unified hybrid command system. Persistent data is stored in a **PostgreSQL** database via Sequelize ORM, and every feature is configurable on a per-server basis through setup commands.
 
 ---
 
@@ -50,7 +50,7 @@ A comprehensive server audit trail.
 - Fully configurable log channel routing per event type
 
 ### AI Integration
-A built-in conversational AI assistant named Onyx.
+A built-in conversational AI assistant named Ultron.
 
 - Powered by **Groq API** for fast language model responses
 - Image analysis via **Gemini Vision API**
@@ -120,8 +120,8 @@ Engagement commands for active communities.
 
 ```bash
 # 1. Clone the repository
-git clone https://github.com/OnyxDevs/onyx.git
-cd onyx
+git clone https://github.com/UltronDevs/ultron.git
+cd ultron
 
 # 2. Install dependencies
 npm install
@@ -137,7 +137,7 @@ npm start
 
 ## Emoji Synchronisation
 
-Onyx uses **application emojis** — emojis uploaded directly to the bot's Discord application — so they are available globally across every server without requiring a dedicated emoji server.
+Ultron uses **application emojis** — emojis uploaded directly to the bot's Discord application — so they are available globally across every server without requiring a dedicated emoji server.
 
 Emoji upload is manual so Render's `$PORT` health server is never interrupted:
 
@@ -178,7 +178,7 @@ src/
 ├── config.js                    Bot configuration and API keys
 ├── emojis.json                  Application emoji mappings (name → formatted string)
 ├── hybrid/                      Hybrid slash + prefix commands
-│   ├── ai/                      Onyx AI chat
+│   ├── ai/                      Ultron AI chat
 │   ├── antinuke/                Antinuke protection
 │   ├── automod/                 Automated moderation
 │   ├── autobump/                Server bump automation
@@ -227,22 +227,22 @@ src/
 
 ## Credits
 
-**Developer** — [Onyx](https://github.com/Onyx-dev07) (Onyx)  
-**Organisation** — [Onyx](https://github.com/OnyxDevs)
+**Developer** — [Ultron](https://github.com/Ultron-dev07) (Ultron)  
+**Organisation** — [Ultron](https://github.com/UltronDevs)
 
 ---
 
 ## Support
 
-Join the Onyx Discord server for help, updates, and community support.
+Join the Ultron Discord server for help, updates, and community support.
 
-**[discord.gg/onyx](https://discord.gg/QnWNz2dKCE)**
+**[discord.gg/ultron](https://discord.gg/QnWNz2dKCE)**
 
 ---
 
 <div align="center">
 
-© 2026 Onyx — Onyx. All rights reserved.  
+© 2026 Ultron — Ultron. All rights reserved.  
 See [LICENSE](./LICENSE) for usage terms.
 
 </div>

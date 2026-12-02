@@ -1,6 +1,6 @@
-# Contributing to Onyx
+# Contributing to Ultron
 
-Thank you for your interest in contributing to Onyx! This guide covers local setup, project conventions, and what we look for in pull requests.
+Thank you for your interest in contributing to Ultron! This guide covers local setup, project conventions, and what we look for in pull requests.
 
 ## Ways to Contribute
 
@@ -51,10 +51,10 @@ Use descriptive branch names, for example:
 
 ## Storage & Migrations
 
-Onyx persists to JSON by default:
+Ultron persists to JSON by default:
 
 - `data/database.json` — community, economy, ticket, leveling, and utility data
-- `data/guilds.json` — Onyx security suite data
+- `data/guilds.json` — Ultron security suite data
 
 The storage facade lives in `src/utils/database/wrapper.js`. It uses `JsonStorage` unless `USE_POSTGRES=true`, in which case it connects to PostgreSQL and falls back to JSON if the connection fails.
 
@@ -76,7 +76,7 @@ Test features that read or write guild data with JSON storage. If you touch Post
 - **Handle errors gracefully** — catch failures, log with context, and send user-friendly embed replies where appropriate.
 - **Avoid breaking guild isolation** — guild-specific config and data must stay scoped per server (`guild:{guildId}:...` keys, `interaction.guildId`).
 - **Keep changes minimal** — prefer extending existing utilities and services over duplicating logic.
-- **Respect the Onyx island** — the security suite under `src/onyx/` is CommonJS by design. Keep its code style consistent with that folder and bridge new behavior through the ESM loader rather than mixing module systems.
+- **Respect the Ultron island** — the security suite under `src/ultron/` is CommonJS by design. Keep its code style consistent with that folder and bridge new behavior through the ESM loader rather than mixing module systems.
 - **Document user-facing behavior** — update README.md when setup steps or configuration change; mention new env vars in `.env.example`.
 
 There is no ESLint config in this repo today; consistency with surrounding code is the main bar.

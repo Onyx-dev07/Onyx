@@ -1,5 +1,5 @@
-// Onyx Discord Bot
-// Author: Onyx
+// Ultron Discord Bot
+// Author: Ultron
 
 const fs = require('fs');
 const path = require('path');
@@ -25,7 +25,7 @@ function decodeClientId(token) {
 }
 
 /**
- * Uploads tempassets to the configured Onyx Discord application and rewrites
+ * Uploads tempassets to the configured Ultron Discord application and rewrites
  * src/emojis.json with the resulting application emoji IDs.
  *
  * This is intentionally manual (`npm run sync:emojis`). It never deletes

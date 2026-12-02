@@ -1,4 +1,4 @@
-// © Author: Onyx
+// © Author: Ultron
 // https://discord.gg/QnWNz2dKCE
 
 const {
@@ -115,7 +115,7 @@ function nowPlaying(player, requesterId) {
             : `${emojis.info} Nothing is playing right now.`,
         {
             subtitle: track?.uri ? `[Open on YouTube](${track.uri})` : undefined,
-            footer: `${emojis.musicNote} Onyx Music`,
+            footer: `${emojis.musicNote} Ultron Music`,
         }
     );
 
@@ -169,7 +169,7 @@ function queue(player, page = 0) {
         `${current ? `**Now:** ${current.title}\n\n` : ''}${lines}`,
         {
             subtitle: `${tracks.length} track(s) in queue · Page ${safePage + 1}/${totalPages}`,
-            footer: `${emojis.musicNote} Onyx Music`,
+            footer: `${emojis.musicNote} Ultron Music`,
         }
     );
 
@@ -186,7 +186,7 @@ function error(title, body, ephemeral = true) {
 
 function stopped(guildId, requesterId) {
     const container = containerWith(`${emojis.check} Playback Stopped`, 'The queue was cleared and the bot left the voice channel.', {
-        footer: `${emojis.musicNote} Onyx Music`,
+        footer: `${emojis.musicNote} Ultron Music`,
     });
     return payload(container);
 }

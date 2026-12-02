@@ -1,5 +1,5 @@
-// Onyx Discord Bot
-// Author: Onyx
+// Ultron Discord Bot
+// Author: Ultron
 
 require('dotenv').config();
 

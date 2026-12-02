@@ -1,4 +1,4 @@
-// © Author: Onyx
+// © Author: Ultron
 // https://discord.gg/QnWNz2dKCE
 
 const { DataTypes } = require('sequelize');
@@ -45,18 +45,18 @@ class Giveaway extends BaseModel {
 module.exports = Giveaway;
 
 /*
-: ! Onyx !
-    + Discord: Onyx
-    + Portfolio: https://github.com/Onyx-dev07
-    + Community: https://discord.gg/QnWNz2dKCE  (Onyx )
+: ! Ultron !
+    + Discord: Ultron
+    + Portfolio: https://github.com/Ultron-dev07
+    + Community: https://discord.gg/QnWNz2dKCE  (Ultron )
     + for any queries reach out Community or DM me.
 */
 
 /**
- * Project: Onyx
- * Author: Onyx
- * Organization: Onyx
- * GitHub: https://github.com/Onyx-dev07
+ * Project: Ultron
+ * Author: Ultron
+ * Organization: Ultron
+ * GitHub: https://github.com/Ultron-dev07
  * License: Custom
- * © 2026 Onyx. All rights reserved.
+ * © 2026 Ultron. All rights reserved.
  */

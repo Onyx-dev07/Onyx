@@ -1,7 +1,7 @@
 {
-  "name": "onyx-bot",
+  "name": "ultron-bot",
   "version": "5.0.0",
-  "description": "Onyx - a modular Discord bot for moderation, security, automation, and server utilities.",
+  "description": "Ultron - a modular Discord bot for moderation, security, automation, and server utilities.",
   "main": "src/client.js",
   "scripts": {
     "start": "node src/client.js",
@@ -22,14 +22,14 @@
     "discord",
     "bot",
     "discord.js",
-    "onyx",
+    "ultron",
     "moderation",
     "security",
     "automation"
   ],
-  "author": "Onyx",
+  "author": "Ultron",
   "license": "SEE LICENSE IN LICENSE",
-  "homepage": "https://github.com/Onyx-dev07/Onyx",
+  "homepage": "https://github.com/Ultron-dev07/Ultron",
   "bugs": {
     "url": "https://discord.gg/QnWNz2dKCE"
   },

@@ -1,5 +1,5 @@
-// Onyx Discord Bot
-// Author: Onyx
+// Ultron Discord Bot
+// Author: Ultron
 
 const fs = require('fs');
 const path = require('path');
@@ -37,4 +37,4 @@ for (const file of files) {
     execFileSync(process.execPath, ['--check', file], { stdio: 'pipe' });
 }
 
-console.log(`[Onyx] Build passed: ${files.length} JavaScript files syntax-checked; entry ${packageJson.main} found.`);
+console.log(`[Ultron] Build passed: ${files.length} JavaScript files syntax-checked; entry ${packageJson.main} found.`);

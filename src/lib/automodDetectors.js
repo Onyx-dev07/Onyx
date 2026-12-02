@@ -1,4 +1,4 @@
-// © Author: Onyx
+// © Author: Ultron
 // https://discord.gg/QnWNz2dKCE
 
 const EMOJI_REGEX = /\p{Extended_Pictographic}/gu;

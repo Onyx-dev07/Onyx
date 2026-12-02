@@ -1,4 +1,4 @@
-// © Author: Onyx
+// © Author: Ultron
 // https://discord.gg/QnWNz2dKCE
 
 
@@ -15,7 +15,7 @@ const {
 
 module.exports = {
   name: "users",
-  description: "Checks total users of Onyx",
+  description: "Checks total users of Ultron",
   aliases: [],
 
   async execute(message, args) {
@@ -42,10 +42,10 @@ module.exports = {
 };
 
 /**
- * Project: Onyx
- * Author: Onyx
- * Organization: Onyx
- * GitHub: https://github.com/Onyx-dev07
+ * Project: Ultron
+ * Author: Ultron
+ * Organization: Ultron
+ * GitHub: https://github.com/Ultron-dev07
  * License: Custom
- * © 2026 Onyx. All rights reserved.
+ * © 2026 Ultron. All rights reserved.
  */

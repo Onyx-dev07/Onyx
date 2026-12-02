@@ -1,7 +1,7 @@
-// Onyx Discord Bot
-// Author: Onyx
+// Ultron Discord Bot
+// Author: Ultron
 
-// Onyx keeps these commands as no-ops so existing deployment workflows can keep
+// Ultron keeps these commands as no-ops so existing deployment workflows can keep
 // calling them safely. Database setup is handled during bot startup.
 
 const mode = process.argv[2] || 'apply';
@@ -16,8 +16,8 @@ const allowedModes = new Set([
 ]);
 
 if (!allowedModes.has(mode)) {
-        console.error(`[Onyx] Unknown migration mode: ${mode}`);
+        console.error(`[Ultron] Unknown migration mode: ${mode}`);
         process.exit(1);
 }
 
-console.log(`[Onyx] migrate:${mode} — no manual migration required (handled at startup).`);
+console.log(`[Ultron] migrate:${mode} — no manual migration required (handled at startup).`);

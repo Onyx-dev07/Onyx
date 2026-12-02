@@ -1,5 +1,5 @@
-// Onyx Discord Bot
-// Author: Onyx
+// Ultron Discord Bot
+// Author: Ultron
 
 const http = require('node:http');
 
@@ -45,7 +45,7 @@ function startHealthServer() {
                 }
 
                 if (req.method === 'GET' && ['/', '/health', '/healthz'].includes(pathname)) {
-                        sendJson(res, 200, { status: 'ok', service: 'Onyx' });
+                        sendJson(res, 200, { status: 'ok', service: 'Ultron' });
                         return;
                 }
 
