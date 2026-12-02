@@ -91,19 +91,17 @@ function botInfoCard({ client, avatarURL }) {
                 `Servers: ${formatNumber(servers)}`,
         ].join('\n');
 
-        const systemContent = text(`### ${emojis.botSecurity} System Info\n${systemLines}`);
-
-        const botSection = new SectionBuilder()
-                .addTextDisplayComponents(text(`### ${emojis.botInfo} Bot Info\n${botLines}`));
+        const systemSection = new SectionBuilder()
+                .addTextDisplayComponents(text(`### ${emojis.botSecurity} System Info\n${systemLines}`));
 
         if (avatarURL) {
-                botSection.setThumbnailAccessory(new ThumbnailBuilder().setURL(avatarURL));
+                systemSection.setThumbnailAccessory(new ThumbnailBuilder().setURL(avatarURL));
         }
 
         const container = new ContainerBuilder().setAccentColor(0x2B2D31)
-                .addTextDisplayComponents(systemContent)
+                .addSectionComponents(systemSection)
                 .addSeparatorComponents(divider())
-                .addSectionComponents(botSection);
+                .addTextDisplayComponents(text(`### ${emojis.botInfo} Bot Info\n${botLines}`));
 
         return finish(container, BOT_FOOTER, true);
 }
