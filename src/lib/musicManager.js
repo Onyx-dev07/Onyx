@@ -10,6 +10,17 @@ const { printInfo, printSuccess, printWarn, printError } = require('./consoleLog
 let manager = null;
 let nodeSupervisorTimer = null;
 
+// ws collapses multi-address connection failures into an AggregateError whose
+// message is just "AggregateError". Surface the underlying causes instead.
+function describeNodeError(error) {
+    if (!error) return 'unknown error';
+    const causes = Array.isArray(error.errors)
+        ? [...new Set(error.errors.map((cause) => cause?.code || cause?.message || String(cause)).filter(Boolean))]
+        : [];
+    if (causes.length) return `${error.message || 'AggregateError'} (${causes.join(', ')})`;
+    return error.message || String(error);
+}
+
 function isReady() {
     return Boolean(manager);
 }
@@ -76,7 +87,7 @@ function registerEvents(client) {
     });
 
     manager.shoukaku.on('error', (name, error) => {
-        printError(`Lavalink ${name} error: ${error?.message || error}`);
+        printError(`Lavalink ${name} error: ${describeNodeError(error)}`);
     });
 
     manager.shoukaku.on('close', (name, code, reason) => {
