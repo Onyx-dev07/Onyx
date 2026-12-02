@@ -225,9 +225,8 @@ function initMusic(client) {
         new Connectors.DiscordJS(client),
         nodes,
         {
-            // Nodes are ordered in config: your nodes first, fallback nodes
-            // last. New players use the first connected node in that order
-            // that is not refusing REST requests.
+            // New players use the first connected node in config order that
+            // is not refusing REST requests.
             nodeResolver: () => getUsableNodes()[0],
             resume: true,
             resumeByLibrary: true,
