@@ -90,6 +90,8 @@ module.exports = {
 
     LAVALINK: {
         // LAVALINK_NODES is a JSON array of { name, host, port, password, secure, region }.
+        // A node may use authEnv: 'ENV_NAME' instead of password to read its
+        // password from the environment.
         // Individual LAVALINK_* variables are supported as a single-node fallback.
         NODES: (() => {
             try {
@@ -101,7 +103,12 @@ module.exports = {
                         .map((node, index) => ({
                             name: String(node.name || `node-${index + 1}`),
                             url: String(node.url || `${node.host}:${node.port}`),
-                            auth: String(node.auth ?? node.password ?? ''),
+                            auth: String(
+                                node.auth ??
+                                node.password ??
+                                (node.authEnv ? process.env[String(node.authEnv)] : '') ??
+                                '',
+                            ),
                             secure: String(node.secure) === 'true' || node.secure === true,
                             group: String(node.group || node.region || 'default'),
                         })));
