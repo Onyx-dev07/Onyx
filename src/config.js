@@ -6,9 +6,24 @@ require('dotenv').config();
 // Appended after the configured nodes when at least one node is configured.
 // The first connected node in this order is used, so your own nodes stay the
 // priority and these only take over when every configured node is offline.
-// Nazha's sg-1..sg-3 hostnames do not resolve, so only the main node is
-// listed here.
+// The plain (non-SSL) nodes are listed first because Cloudflare in front of
+// the 443 nodes answers 403 to some hosting providers' IPs. Nazha's sg-1..sg-3
+// hostnames do not resolve, so only the main node is listed here.
 const FALLBACK_LAVALINK_NODES = [
+    {
+        name: 'kasawa-fallback',
+        url: 'lava2.kasawa.pro:2334',
+        auth: 'youshallnotpass',
+        secure: false,
+        group: 'fallback',
+    },
+    {
+        name: 'jirayu-fallback',
+        url: 'lavalink.jirayu.net:13592',
+        auth: 'youshallnotpass',
+        secure: false,
+        group: 'fallback',
+    },
     {
         name: 'nazha-fallback',
         url: 'lavalink.nazha.online:443',

@@ -47,7 +47,7 @@ async function ensurePlayer(ctx) {
     let player = manager.getPlayer(ctx.guildId);
     try {
         if (!player) {
-            player = await manager.createPlayer({
+            player = await musicManager.createPlayerOnHealthyNode({
                 guildId: ctx.guildId,
                 voiceId: voiceChannel.id,
                 textId: ctx.channelId,

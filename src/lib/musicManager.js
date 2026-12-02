@@ -13,6 +13,11 @@ let nodeSupervisorTimer = null;
 // during an outage. Log only the first failure per node and stay quiet until
 // that node reconnects.
 const nodeOutages = new Set();
+// Some public nodes answer the WebSocket handshake but refuse REST requests
+// (Cloudflare 403) for hosting providers' IPs. Remember those so players are
+// created on a node that can actually accept them.
+const nodeRestBlockedUntil = new Map();
+const NODE_REST_COOLDOWN = 5 * 60 * 1000;
 
 // ws collapses multi-address connection failures into an AggregateError whose
 // message is just "AggregateError". Surface the underlying causes instead.
@@ -37,16 +42,52 @@ function getPlayer(guildId) {
     return manager?.getPlayer(guildId);
 }
 
+// Connected nodes in config order, with nodes that recently rejected REST
+// requests moved to the back.
+function getUsableNodes() {
+    if (!manager?.shoukaku) return [];
+    const nodes = manager.shoukaku.nodes;
+    const now = Date.now();
+    const connected = [];
+    for (const nodeConfig of config.LAVALINK.NODES) {
+        const node = nodes.get(nodeConfig.name);
+        if (node?.state === 1) connected.push(node);
+    }
+    return connected.sort(
+        (a, b) => (nodeRestBlockedUntil.get(a.name) > now ? 1 : 0) - (nodeRestBlockedUntil.get(b.name) > now ? 1 : 0),
+    );
+}
+
 function getConnectedNode() {
-    if (!manager) return null;
-    const shoukaku = manager.shoukaku;
-    if (typeof shoukaku.options.nodeResolver === 'function') {
-        return shoukaku.options.nodeResolver(shoukaku.nodes) || null;
+    return getUsableNodes()[0] || null;
+}
+
+// Create a player on the first node that accepts REST requests, so a node
+// whose WebSocket is up but whose REST is blocked cannot break voice joins.
+async function createPlayerOnHealthyNode(options) {
+    const tried = new Set();
+    let lastError = null;
+
+    for (let attempt = 0; attempt < 4; attempt++) {
+        const node = getUsableNodes().find((candidate) => !tried.has(candidate.name));
+        if (!node) break;
+        tried.add(node.name);
+
+        try {
+            return await manager.createPlayer({ ...options, nodeName: node.name });
+        } catch (error) {
+            lastError = error;
+            const message = error?.message || '';
+            if (!/Lavalink server|Rest request failed|No node found|Unexpected server response/i.test(message)) {
+                // Voice connection problems will not improve on another node.
+                break;
+            }
+            nodeRestBlockedUntil.set(node.name, Date.now() + NODE_REST_COOLDOWN);
+            printWarn(`Lavalink ${node.name} rejected a REST request; trying another node`);
+        }
     }
-    for (const node of shoukaku.nodes.values()) {
-        if (node.state === 1) return node;
-    }
-    return null;
+
+    throw lastError || new Error('No Lavalink node found');
 }
 
 async function waitForNode(timeoutMs = 12000) {
@@ -89,9 +130,19 @@ async function editControlMessage(player, payload) {
 }
 
 function registerEvents(client) {
-    manager.shoukaku.on('ready', (name) => {
+    manager.shoukaku.on('ready', async (name) => {
         const recovered = nodeOutages.delete(name);
         printSuccess(`Lavalink node connected — ${name}${recovered ? ' (recovered)' : ''}`);
+
+        const node = manager.shoukaku.nodes.get(name);
+        if (!node) return;
+        try {
+            await node.rest.getLavalinkInfo();
+            nodeRestBlockedUntil.delete(name);
+        } catch (error) {
+            nodeRestBlockedUntil.set(name, Date.now() + NODE_REST_COOLDOWN);
+            printWarn(`Lavalink ${name} connected but its REST API is blocked; skipping it for new players`);
+        }
     });
 
     manager.shoukaku.on('error', (name, error) => {
@@ -175,14 +226,9 @@ function initMusic(client) {
         nodes,
         {
             // Nodes are ordered in config: your nodes first, fallback nodes
-            // last. New players use the first connected node in that order.
-            nodeResolver: (nodes) => {
-                for (const nodeConfig of config.LAVALINK.NODES) {
-                    const node = nodes.get(nodeConfig.name);
-                    if (node?.state === 1) return node;
-                }
-                return undefined;
-            },
+            // last. New players use the first connected node in that order
+            // that is not refusing REST requests.
+            nodeResolver: () => getUsableNodes()[0],
             resume: true,
             resumeByLibrary: true,
             moveOnDisconnect: true,
@@ -215,6 +261,7 @@ function destroyMusic() {
         nodeSupervisorTimer = null;
     }
     nodeOutages.clear();
+    nodeRestBlockedUntil.clear();
     if (!manager) return;
     for (const guildId of [...manager.players.keys()]) {
         manager.destroyPlayer(guildId);
@@ -230,5 +277,6 @@ module.exports = {
     getManager,
     getPlayer,
     getConnectedNode,
+    createPlayerOnHealthyNode,
     waitForNode,
 };
