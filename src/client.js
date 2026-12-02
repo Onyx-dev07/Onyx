@@ -284,7 +284,7 @@ process.on('uncaughtException', (error) => {
  * Project: Ultron
  * Author: Ultron
  * Organization: Ultron
- * GitHub: https://github.com/Ultron-dev07
+ * GitHub: https://github.com/Onyx-dev07
  * License: Custom
  * © 2026 Ultron. All rights reserved.
  */

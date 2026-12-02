@@ -105,7 +105,7 @@ module.exports = AutomodConfig;
 /*
 : ! Ultron !
     + Discord: Ultron
-    + Portfolio: https://github.com/Ultron-dev07
+    + Portfolio: https://github.com/Onyx-dev07
     + Community: https://discord.gg/QnWNz2dKCE  (Ultron )
     + for any queries reach out Community or DM me.
 */
@@ -114,7 +114,7 @@ module.exports = AutomodConfig;
  * Project: Ultron
  * Author: Ultron
  * Organization: Ultron
- * GitHub: https://github.com/Ultron-dev07
+ * GitHub: https://github.com/Onyx-dev07
  * License: Custom
  * © 2026 Ultron. All rights reserved.
  */

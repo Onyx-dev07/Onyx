@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="360" viewBox="0 0 1280 360" role="img" aria-label="Ultron — a security-first Discord bot. 140 commands, 28 security modules." font-family="'JetBrains Mono','SFMono-Regular',Menlo,Consolas,monospace">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#090a0c"/>
+      <stop offset="0.55" stop-color="#101114"/>
+      <stop offset="1" stop-color="#16171b"/>
+    </linearGradient>
+
+    <linearGradient id="ti" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f7f8fa"/>
+      <stop offset="0.5" stop-color="#cdd1d6"/>
+      <stop offset="1" stop-color="#8a9099"/>
+    </linearGradient>
+
+    <linearGradient id="edge" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#2c2e34"/>
+      <stop offset="0.5" stop-color="#41444b"/>
+      <stop offset="1" stop-color="#22242a"/>
+    </linearGradient>
+
+    <linearGradient id="rule" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#6f757e"/>
+      <stop offset="1" stop-color="#6f757e" stop-opacity="0"/>
+    </linearGradient>
+
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" fill="none" stroke="#ffffff" stroke-opacity="0.035"/>
+    </pattern>
+  </defs>
+
+  <rect width="1280" height="360" fill="url(#bg)"/>
+  <rect width="1280" height="360" fill="url(#grid)"/>
+
+  <!-- terminal window -->
+  <rect x="48" y="40" width="1184" height="280" rx="16" fill="#0d0e11" opacity="0.75"/>
+  <rect x="48" y="40" width="1184" height="280" rx="16" fill="none" stroke="url(#edge)" stroke-width="1.5"/>
+
+  <!-- title bar -->
+  <path d="M48 84H1232" stroke="#232529" stroke-width="1"/>
+  <circle cx="76" cy="62" r="5" fill="#2f3137"/>
+  <circle cx="98" cy="62" r="5" fill="#4c4f56"/>
+  <circle cx="120" cy="62" r="5" fill="#9aa0a8"/>
+  <text x="146" y="67" fill="#7d838c" font-size="13">ultron@graphite: ~/security</text>
+  <text x="1200" y="67" fill="#4e525a" font-size="12.5" text-anchor="end">zsh</text>
+
+  <!-- left: wordmark -->
+  <g>
+    <rect x="88" y="112" width="14" height="2" fill="#b9bec5"/>
+    <text x="112" y="116" fill="#6f757e" font-size="11.5" letter-spacing="3.2">SECURITY INFRASTRUCTURE / V5</text>
+
+    <text x="86" y="212" fill="url(#ti)" font-size="84" font-weight="700" letter-spacing="6">ULTRON</text>
+
+    <rect x="88" y="232" width="320" height="1" fill="url(#rule)"/>
+
+    <text x="88" y="262" fill="#c9ccd1" font-size="14">security that never blinks.</text>
+    <text x="88" y="288" fill="#6f757e" font-size="12.5">140 commands &#183; 28 security modules &#183; 19 categories</text>
+  </g>
+
+  <!-- divider -->
+  <path d="M736 108V292" stroke="#23252a" stroke-width="1"/>
+
+  <!-- right: boot log -->
+  <g font-size="13.5">
+    <text x="780" y="146"><tspan fill="#6f757e">$ </tspan><tspan fill="#e8eaed">npm start</tspan></text>
+    <text x="780" y="184"><tspan fill="#c9ccd1">[ok]</tspan><tspan fill="#8f959d"> 140 commands synced</tspan></text>
+    <text x="780" y="212"><tspan fill="#c9ccd1">[ok]</tspan><tspan fill="#8f959d"> 28 security modules armed</tspan></text>
+    <text x="780" y="240"><tspan fill="#c9ccd1">[ok]</tspan><tspan fill="#8f959d"> antinuke &#183; automod &#183; antiraid</tspan></text>
+    <text x="780" y="268"><tspan fill="#c9ccd1">[ok]</tspan><tspan fill="#8f959d"> postgres connected &#8212; sequelize</tspan></text>
+  </g>
+  <rect x="1070" y="255" width="8" height="15" fill="#c9ccd1">
+    <animate attributeName="opacity" values="1;0.15;1" dur="1.6s" repeatCount="indefinite"/>
+  </rect>
+</svg>
