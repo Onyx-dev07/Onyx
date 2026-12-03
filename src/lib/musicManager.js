@@ -190,8 +190,10 @@ function registerEvents(client) {
         player.data.set('idle', true);
     });
 
-    manager.on('playerClosed', (player) => {
-        printWarn(`Music player closed in guild ${player.guildId}`);
+    manager.on('playerClosed', (player, data) => {
+        const code = data?.code ?? 'unknown';
+        const reason = data?.reason ? `: ${data.reason}` : '';
+        printWarn(`Music voice connection closed in guild ${player.guildId} (${code}${reason})`);
         manager.destroyPlayer(player.guildId);
     });
 

@@ -9,7 +9,6 @@ const musicManager = require('../lib/musicManager');
 
 const j2cConfigCache = new Map();
 const J2C_CACHE_TTL = 60000;
-const musicCleanupTimers = new Map();
 
 async function getJ2CConfig(guildId) {
     const cached = j2cConfigCache.get(guildId);
@@ -31,23 +30,6 @@ module.exports = {
             // Bot was kicked/disconnected from voice.
             if (member.id === client.user.id && !newState.channel) {
                 musicManager.destroyPlayer(guild.id);
-            }
-
-            // Last human left the bot's voice channel — clean up after a short grace period.
-            if (oldState.channel && oldState.channel.id === player.voiceId) {
-                const cleanupKey = `${guild.id}:${oldState.channel.id}`;
-                if (!musicCleanupTimers.has(cleanupKey)) {
-                    const timer = setTimeout(() => {
-                        musicCleanupTimers.delete(cleanupKey);
-                        const current = musicManager.getPlayer(guild.id);
-                        if (!current || current.voiceId !== oldState.channel.id) return;
-
-                        const channel = guild.channels.cache.get(oldState.channel.id);
-                        const hasHumans = channel?.members?.some((voiceMember) => !voiceMember.user.bot);
-                        if (!hasHumans) musicManager.destroyPlayer(guild.id);
-                    }, 1500);
-                    musicCleanupTimers.set(cleanupKey, timer);
-                }
             }
         }
 
